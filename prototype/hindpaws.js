@@ -7,13 +7,17 @@
   'use strict';
 
   function create(ctx, opts = {}) {
-    const { S, STATES, clamp } = ctx;
+    const { S, STATES, clamp, kb } = ctx;
     const demo = opts.demo && opts.demo.name === 'hindpaws' ? opts.demo : null;
     const A = { enabled: true };
     // 后脚在猫局部坐标里的位置：身体两侧正下方，键盘下沿再往下一点——
     // 后脚垫在键盘后面（z 序在键盘之前），只从键盘下沿露出脚尖，不压在键盘上面
     // （上面已经有两只前腿在按键，再叠后脚就挤了）
     const LOCAL = { dx: 82, y: 588 };
+    // 108 键（full）键盘更矮：下沿 544，62 键是 580——脚心还用 588 的话 108 键模式下
+    // 腿要多露一截，显得特别长。62 键的关系是「脚心在键盘下沿下方 8px」，108 键沿用
+    // 同一关系：544 + 8 = 552；62 键参数不动
+    const footY = () => (kb && kb.style === 'full' ? 552 : 588);
     // 大腿根锚点：身体下边缘（y 412 正好是身体轮廓的底部，腿从身体底下长出来，
     // 而不是从肚子上），猫挪动时腿从这里画到脚
     const HIP = { dx: 58, y: 412 };
@@ -51,7 +55,8 @@
         const ox = (lx - 400) * P.bodySX, oy = (ly - 410) * P.bodySY;
         return { x: 400 + P.bodyX + ox * ca - oy * sa, y: 410 + P.bodyY + P.lift + ox * sa + oy * ca };
       };
-      const fl = bodyPt(400 - LOCAL.dx, LOCAL.y), fr = bodyPt(400 + LOCAL.dx, LOCAL.y);
+      const footLocalY = footY();
+      const fl = bodyPt(400 - LOCAL.dx, footLocalY), fr = bodyPt(400 + LOCAL.dx, footLocalY);
       const hl = bodyPt(400 - HIP.dx, HIP.y), hr = bodyPt(400 + HIP.dx, HIP.y);
 
       let dl = 0, dr = 0;

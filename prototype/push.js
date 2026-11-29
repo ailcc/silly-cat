@@ -8,8 +8,9 @@
   const RETURN_MS = 60000, FADE_MS = 600, SETTLE_MS = 180;
   const TAP_MS = (STARE - TAP) / 3, TAP_STEP = 10, MAX_OFFSET = 30;
   const IDLE_MIN = 2500, IDLE_MAX = 20000;
-  // 杯底中心：猫身旁、和猫坐的高度一样（身体底边 y≈412），在键盘右上角后面，爪子往旁边一伸就够得着
-  const MUG = { x: 655, y: 410 };
+  // 杯底中心：猫身旁、和猫坐的高度一样（身体底边 y≈412），在键盘右上角后面，爪子往旁边一伸就够得着。
+  // 62 键键盘右沿 637，杯子以前贴着沿（655），往右挪一点留出缝；108 键下 cupX 会按键盘右沿再往右放
+  const MUG = { x: 668, y: 410 };
   const DEMOS = ['push', 'push-back'];
 
   const rand = (a, b) => a + Math.random() * (b - a);

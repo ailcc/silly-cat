@@ -13,12 +13,18 @@
   const IDLE_MIN = 6000;
   const SHOVE_P = 0.4, SPIN_P = 0.5; // 推下桌、转圈的概率
 
-  // 卡片：底边中点是原点。x 排在键盘右侧、饭碗前面那一排
+  // 卡片：底边中点是原点，排在键盘右侧、饭碗前面那一排。
+  // 每种键盘样式一套 x：62 键键盘右沿 637、108 键 659.5——108 键下整排右移才不会
+  // 被键盘压住（浏览器那张以前被挡住一半）；右边桌面只剩一点，108 键下间距也收紧
   const CARDS = [
-    { x: 660, y: 544, glyph: 'globe' },
-    { x: 712, y: 548, glyph: 'folder' },
-    { x: 764, y: 544, glyph: 'trash' },
+    { y: 544, glyph: 'globe' },
+    { y: 548, glyph: 'folder' },
+    { y: 544, glyph: 'trash' },
   ];
+  const CARD_X = {
+    compact: [670, 718, 766],
+    full: [686, 730, 774],
+  };
   const FALL_MS = FALL_END - RELEASE;
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -41,7 +47,7 @@
   };
 
   function create(ctx, opts = {}) {
-    const { S, STATES, paws, mousePaw, restPoint, reducedMotion, clamp, f1, fx } = ctx;
+    const { S, STATES, paws, mousePaw, restPoint, reducedMotion, clamp, f1, fx, kb } = ctx;
     const demo = opts.demo && opts.demo.name === 'icons' ? opts.demo : null;
     const pinned = demo && Number.isFinite(demo.at);
     const t0 = performance.now();
@@ -49,6 +55,11 @@
     let run = null;
     // 每张卡片：被推的位移/倾斜残留、是否在场、回来时间、淡入进度
     const state = CARDS.map(() => ({ offset: 0, wob: 0, wobAt: -1e9, backAt: -1e9 }));
+    // 卡片此刻的位置（x 跟着键盘样式走，运行时切换键盘也能跟上）
+    const cardAt = (i) => ({
+      x: (kb && kb.style === 'full' ? CARD_X.full : CARD_X.compact)[i],
+      y: CARDS[i].y,
+    });
 
     const $ = (id) => document.getElementById(id);
     // 画在键盘那层之前：卡片和键盘不重叠，但爪子要盖在卡片上
@@ -195,7 +206,7 @@
 
     function pawTarget(frame, now) {
       const { t } = frame;
-      const c = CARDS[run.card];
+      const c = cardAt(run.card);
       const hover = { x: c.x - 24, y: c.y - 30 };
       const bat = (k) => { // 一拍：压腕 → 拍出去 → 收回悬停位
         const b = (t - k * BAT_MS) / BAT_MS;
@@ -241,7 +252,7 @@
       const frame = view(now);
       if (!frame || !frame.acting) return;
       const { t } = frame;
-      const c = CARDS[run.card];
+      const c = cardAt(run.card);
       const look = { x: c.x + 6, y: c.y - 34 };
       if (t < REACH) P.look = { x: 400, y: 190 };
       else P.look = look;
@@ -278,10 +289,11 @@
     function render(now, dt, rm) {
       for (let i = 0; i < CARDS.length; i++) {
         const v = cardView(i, now);
+        const c = cardAt(i);
         E[i].card.style.display = v.shown ? '' : 'none';
         if (!v.shown) continue;
         E[i].card.setAttribute('opacity', v.opacity.toFixed(3));
-        E[i].card.setAttribute('transform', `translate(${f1(CARDS[i].x + v.dx)} ${f1(CARDS[i].y + v.dy)})`);
+        E[i].card.setAttribute('transform', `translate(${f1(c.x + v.dx)} ${f1(c.y + v.dy)})`);
         E[i].tilt.setAttribute('transform', `rotate(${f1(v.rot)})`);
         // 脱手下落时影子留在原地渐隐
         const falling = run && run.card === i && run.acting && run.shove && now - run.start >= RELEASE;
@@ -301,7 +313,7 @@
         if (run.shove && !run.tapped.smash && t >= RELEASE) {
           run.tapped.smash = true;
           if (window.SillySounds) window.SillySounds.play('smash');
-          const c = CARDS[run.card];
+          const c = cardAt(run.card);
           fx.spawn('啪', c.x + 40, c.y - 46, '', now);
         }
       }

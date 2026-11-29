@@ -1,6 +1,7 @@
-// 数据吐槽：猫翻你的小账本，按真实统计数据低频吐槽——累计敲了多少下键盘、
-// 惹它发飙几回、推了几次杯子、好感度攒到多少。发呆一阵后才说，有输入立刻
-// 闭嘴；设置里可以关掉（默认开）。纯浮字特效，不打扰任何状态。
+// 数据吐槽：猫翻你的小账本，按真实统计数据低频吐槽——今天敲了多少下键盘、
+// 惹它发飙几回、推了几次杯子、好感度攒到多少。按键/发飙/推杯只念当天的
+//（跨天归零），好感度是攒出来的，念的还是累计值。发呆一阵后才说，有输入
+// 立刻闭嘴；设置里可以关掉（默认开）。纯浮字特效，不打扰任何状态。
 // 调试：?demo=quip&loop=1（每 2.5 秒冒一条）或 &at=毫秒 冻结
 (function () {
   'use strict';
@@ -14,10 +15,11 @@
   // 按数据量级准备候选吐槽：门槛和文案在 lines.js（quips 键，猫狗各一套），
   // 这里只负责按真实数据把 {keys} 这类占位符填上；数据不够说的返回 null
   function lines() {
-    const stats = window.SillyStats ? window.SillyStats.get() : { keys: 0, rage: 0, push: 0 };
+    const stats = window.SillyStats ? window.SillyStats.get() : { keys: 0, rage: 0, push: 0, today: { keys: 0, rage: 0, push: 0 } };
+    const day = stats.today || { keys: 0, rage: 0, push: 0 };
     const aff = window.SillyAffection ? window.SillyAffection.get() : { v: 0 };
-    const VALUES = { keys: stats.keys, rage: stats.rage, push: stats.push, v: aff.v };
-    const total = stats.keys + stats.rage + stats.push;
+    const VALUES = { keys: day.keys, rage: day.rage, push: day.push, v: aff.v };
+    const total = day.keys + day.rage + day.push;
     const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); // 千分位
     return (window.SillyLines.get('quips') || []).map((q) => () => {
       if (q.f === 'none') return total === 0 ? q.text : null; // 空账本的专属吐槽

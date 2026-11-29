@@ -9,13 +9,13 @@
   const SCARE_MS = 1300;      // 被打断后多久缓过来
   const IDLE_MIN = 5000;      // 至少闲了这么久才偷喝
   const EVERY = [25000, 60000]; // 两次偷喝之间隔多久
-  const HOME = { x: 655, y: 410 }; // 和 push.js 的 MUG 一致
+  const HOME = { x: 668, y: 410 }; // 和 push.js 的 MUG 一致（62 键）
 
   const ease = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function create(ctx, opts = {}) {
-    const { S, STATES, paws, clamp } = ctx;
+    const { S, STATES, paws, clamp, kb } = ctx;
     const $ = (id) => document.getElementById(id);
     const pushMod = opts.push;
     const fatigue = opts.fatigue;
@@ -28,7 +28,9 @@
 
     const cupDir = () => (S.mouseSide === 'left' ? -1 : 1);
     const pawSide = () => (cupDir() === 1 ? 'L' : 'R'); // 杯子在观众哪侧，就伸哪只爪
-    const mugHome = (d) => ({ x: 400 + d * (HOME.x - 400), y: HOME.y });
+    // 108 键键盘更宽，push.js 会把杯子放到键盘右沿右边（+31）——偷喝的归位坐标要跟它一致
+    const mugHomeX = () => (kb && kb.style === 'full' && kb.bounds ? kb.bounds.x + kb.bounds.w + 31 : HOME.x);
+    const mugHome = (d) => ({ x: 400 + d * (mugHomeX() - 400), y: HOME.y });
 
     const covering = () => !!(window.SillyTypeRhythm && window.SillyTypeRhythm.covering && window.SillyTypeRhythm.covering());
     const listening = () => !!(window.SillyListenMusic && window.SillyListenMusic.listening && window.SillyListenMusic.listening());
