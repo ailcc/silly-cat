@@ -864,6 +864,11 @@ function invokeCommand(command, args, caller) {
     case 'set_autostart': return setAutostart(args?.enabled);
     case 'open_input_monitoring':
     case 'reset_input_monitoring': throw new Error('只有 macOS 需要输入监控授权');
+    case 'check_audio_permission':
+      // 兼容版只在 Windows 跑：没有录音授权探测，直接回 unsupported，设置页据此隐藏入口
+      send('silly:audio-permission', 'unsupported');
+      return;
+    case 'open_audio_permission_settings': throw new Error('只有 macOS 需要录音授权');
     case 'restart_app':
       if (systemTest) { systemTest.restarts++; return; }
       app.relaunch();
