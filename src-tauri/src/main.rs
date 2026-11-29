@@ -752,6 +752,39 @@ fn open_input_monitoring_settings() {
         .spawn();
 }
 
+/// 设置页「听歌节拍授权」按钮：后台探测「录屏与系统录音 → 系统音频」授权状态。
+/// 系统没有公开的查询 API，直接建一次临时 tap 试——没弹过框的用户这次会看到系统
+/// 授权弹框，点允许即完成；拒绝过的探测失败（不弹框）。结果经 silly:audio-permission
+/// 事件回给设置页刷新按钮。
+#[tauri::command]
+fn check_audio_permission(app: AppHandle) {
+    #[cfg(target_os = "macos")]
+    tauri::async_runtime::spawn_blocking(move || {
+        use tauri::Emitter;
+        let status = media_mac::audio_permission_probe(); // granted / denied / unsupported
+        let _ = app.emit("silly:audio-permission", status);
+    });
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+    }
+}
+
+/// 打开「系统设置 → 隐私与安全性 → 录屏与系统录音」：授权被拒后在「系统音频」里手动打开 SillyCat
+#[tauri::command]
+fn open_audio_permission_settings() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+            .spawn()
+            .map_err(|e| format!("打开系统设置失败：{e}"))?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "macos"))]
+    Err("只有 macOS 需要录音授权".into())
+}
+
 /// 截猫表情包：前端把 PNG（base64）交过来，解码后写进系统剪贴板，全程不落任何文件
 #[tauri::command]
 fn copy_snapshot(app: AppHandle, data: String) -> Result<(), String> {
@@ -817,6 +850,8 @@ fn main() {
             updater::update_status,
             music_detect::user_music_active,
             music_detect::set_user_music_enabled,
+            check_audio_permission,
+            open_audio_permission_settings,
             log::log_info,
             log::export_log
         ])

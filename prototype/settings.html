@@ -198,6 +198,7 @@
   <button id="reset" type="button">恢复默认</button>
   <button id="check-update" type="button">检查更新</button>
   <button id="qq-group" type="button">QQ 群</button>
+  <button id="audio-permission" type="button" hidden>开启听歌节拍</button>
 </div>
 <!-- 检查更新的一行提示：就在按钮下面；查完没更新会自动消失，避免用户没看到提示而狂点 -->
 <div id="update-status" hidden aria-live="polite"></div>
@@ -810,6 +811,51 @@
       setTimeout(() => { document.getElementById('qq-copy').textContent = '复制群号'; }, 1500);
     } catch { /* 剪贴板不可用就靠 user-select:all 手动选 */ }
   });
+
+  // 听歌节拍授权（仅 macOS）：跟歌摇头需要截一下系统声音，对应「系统设置 → 隐私与安全性 →
+  // 录屏与系统录音 → 系统音频」。没授权时显示按钮；点「开启听歌节拍」后台做一次真实探测——
+  // 没弹过框的这次会弹系统授权框，点允许即完成；拒绝过的探测失败（不会再弹框），按钮换成
+  // 「去设置开启」指向设置页；系统 <14.2 根本不支持，按钮直接隐藏。状态记在本机缓存。
+  const AP_KEY = 'audio-permission';
+  const apBtn = document.getElementById('audio-permission');
+  const apState = () => { try { return localStorage.getItem(AP_KEY); } catch { return null; } };
+  let apPlatform = null;
+  function renderAudioPermission() {
+    const state = apState();
+    apBtn.hidden = apPlatform !== 'macos' || state === 'granted' || state === 'unsupported';
+    if (!apBtn.hidden) {
+      apBtn.textContent = state === 'denied' ? '听歌节拍被拒 · 去设置开启' : '开启听歌节拍';
+    }
+  }
+  apBtn.addEventListener('click', async () => {
+    if (!invoke || apBtn.disabled) return;
+    if (apState() === 'denied') {
+      try { await invoke('open_audio_permission_settings'); } catch { /* 打不开就只有提示 */ }
+      // 留时间去设置里开开关，5 秒后自动探测一次刷新状态
+      setTimeout(() => { invoke('check_audio_permission').catch(() => {}); }, 5000);
+      return;
+    }
+    apBtn.disabled = true;
+    apBtn.textContent = '正在检测…';
+    // 兜底：万一事件迟迟不回（比如用户一直不理弹框），60 秒后恢复按钮
+    setTimeout(() => { apBtn.disabled = false; renderAudioPermission(); }, 60000);
+    invoke('check_audio_permission').catch(() => {
+      apBtn.disabled = false;
+      renderAudioPermission();
+    });
+  });
+  if (T && T.event && T.event.listen) {
+    T.event.listen('silly:audio-permission', (ev) => {
+      const status = ev.payload; // granted / denied / unsupported
+      if (status === 'granted' || status === 'denied' || status === 'unsupported') {
+        try { localStorage.setItem(AP_KEY, status); } catch { /* 无痕模式存不了就算了 */ }
+      }
+      apBtn.disabled = false;
+      renderAudioPermission();
+      if (status === 'granted') setStatus('听歌节拍已开启，下次戴耳机听歌就会跟着节拍摇头晃脑', 'ok');
+      if (status === 'unsupported') setStatus('系统版本低于 14.2，不支持跟歌节拍，已隐藏该入口', 'ok');
+    });
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (debugOn) { exitDebug(); return; } // 调试模式里 Esc 是退出调试，不是关窗口
@@ -950,6 +996,8 @@
     invoke('autostart_status').then((state) => {
       renderAutostart(state);
       autostartInput.disabled = autostartRow.hidden;
+      apPlatform = state.platform;
+      renderAudioPermission();
     }).catch((err) => {
       autostartRow.hidden = false;
       autostartError.textContent = '读取开机启动状态失败：' + err;

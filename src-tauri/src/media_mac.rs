@@ -25,6 +25,7 @@ const MUSIC_APPS: &[&str] = &[
 ];
 const SYSTEM: u32 = 1;
 const GLOBAL: u32 = u32::from_be_bytes(*b"glob");
+const INPUT: u32 = u32::from_be_bytes(*b"inpt");
 const OUTPUT: u32 = u32::from_be_bytes(*b"outp");
 #[repr(C)]
 struct Address {
@@ -202,13 +203,13 @@ pub fn sample() -> (bool, &'static str) {
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 const TAP_UID: &[u8; 4] = b"tuid"; // kAudioTapPropertyUID
-const AGG_TAP_LIST: &[u8; 4] = b"tap#"; // kAudioAggregateDevicePropertyTapList
 const STREAM_FORMAT: &[u8; 4] = b"sfmt"; // kAudioDevicePropertyStreamFormat
 const UTF8: u32 = 0x08000100; // kCFStringEncodingUTF8
 
 #[link(name = "CoreFoundation", kind = "framework")]
 extern "C" {
     static kCFBooleanTrue: c_void;
+    static kCFBooleanFalse: c_void;
     fn CFStringCreateWithCString(alloc: *const c_void, c_str: *const u8, encoding: u32) -> *const c_void;
     fn CFArrayCreate(alloc: *const c_void, values: *mut *const c_void, num: isize, callbacks: *const c_void) -> *const c_void;
     fn CFDictionaryCreate(
@@ -223,21 +224,13 @@ extern "C" {
 // 这批 AudioDevice / Aggregate API 从 10.x 就有，直接链接
 #[link(name = "CoreAudio", kind = "framework")]
 extern "C" {
-    fn AudioObjectSetPropertyData(
-        id: u32,
-        addr: *const Address,
-        qualifier_len: u32,
-        qualifier: *const c_void,
-        len: u32,
-        data: *const c_void,
-    ) -> i32;
     fn AudioHardwareCreateAggregateDevice(desc: *const c_void, out: *mut u32) -> i32;
     fn AudioHardwareDestroyAggregateDevice(id: u32) -> i32;
     fn AudioDeviceCreateIOProcID(
-        out: *mut u32,
         device: u32,
         proc_: Option<extern "C" fn(u32, *const c_void, *const c_void, *const c_void, *mut c_void, *const c_void, *mut c_void) -> i32>,
         client: *mut c_void,
+        out: *mut u32,
     ) -> i32;
     fn AudioDeviceDestroyIOProcID(device: u32, proc_: u32) -> i32;
     fn AudioDeviceStart(device: u32, proc_: u32) -> i32;
@@ -266,12 +259,41 @@ struct Asbd {
 static BEAT_RUNNING: AtomicBool = AtomicBool::new(false);
 static BEAT_STOP: AtomicBool = AtomicBool::new(false);
 static CAP_RATE: AtomicU32 = AtomicU32::new(48000);
+/// 聚合设备 UID 序号：授权探测和真实采集可能并发建 tap，同名 UID 会冲突
+static AGG_SEQ: AtomicU32 = AtomicU32::new(0);
+/// setup_tap 最近一次失败的阶段码（0=成功；1=类缺失 2=符号缺失 5=创建失败 6=取不到UID
+/// 7=聚合设备 10=IOProc 11=启动失败），授权探测用它区分「系统不支持」和「未授权」
+static TAP_FAIL: AtomicU32 = AtomicU32::new(0);
+
+/// OSStatus 转可读文本：CoreAudio 的错误码大多是负的四字符码（如 'cat '），
+/// 能打印成可读字符就打四字符+十进制，打不了就打十六进制+十进制。
+fn osstatus(code: i32) -> String {
+    let be = code.to_be_bytes();
+    if code != 0 && be.iter().all(|b| (0x20..=0x7e).contains(b)) {
+        format!("'{}'({})", std::str::from_utf8(&be).unwrap_or("?"), code)
+    } else {
+        format!("0x{:08X}({})", code as u32, code)
+    }
+}
 
 unsafe fn dlsym_ptr(name: &std::ffi::CStr) -> *mut c_void {
     extern "C" {
+        fn dlopen(path: *const std::ffi::c_char, mode: i32) -> *mut c_void;
         fn dlsym(handle: *mut c_void, symbol: *const std::ffi::c_char) -> *mut c_void;
     }
-    dlsym(ptr::null_mut(), name.as_ptr()) // RTLD_DEFAULT：CoreAudio 已随进程加载
+    // 不能用 RTLD_DEFAULT：two-level namespace 下它搜不到以 LC_LOAD_DYLIB 链接的
+    // 系统库导出符号（1.4.3/1.4.4 实测踩坑——tap 建不起来的第一道墙，授权框从没
+    // 走到过）。必须显式 dlopen CoreAudio 拿句柄再查符号；已加载的库 dlopen 不会
+    // 重复加载，只加引用计数（不 dlclose：teardown 还要用返回的函数指针）。
+    const RTLD_LAZY: i32 = 1;
+    let handle = dlopen(
+        b"/System/Library/Frameworks/CoreAudio.framework/CoreAudio\0".as_ptr().cast(),
+        RTLD_LAZY,
+    );
+    if handle.is_null() {
+        return ptr::null_mut();
+    }
+    dlsym(handle, name.as_ptr())
 }
 
 unsafe fn cfstr(s: &str) -> *const c_void {
@@ -331,14 +353,19 @@ struct TapSession {
 /// 没符号、没授权等，前端自然回退默认节拍）。启动第一次会触发系统权限弹窗。
 /// `process`：Some(进程对象 ID) = 只采那个进程（音乐软件）的输出；None = 全系统。
 unsafe fn setup_tap(process: Option<u32>) -> Option<TapSession> {
+    TAP_FAIL.store(0, Ordering::Relaxed);
     // CATapDescription 是 ObjC 类，macOS 14.2 之前的系统没这个类
     let cls = objc_getClass(c"CATapDescription".as_ptr());
     if cls.is_null() {
+        TAP_FAIL.store(1, Ordering::Relaxed);
+        crate::log::write("beat", "tap 失败①：CATapDescription 类不存在（系统 <14.2）");
         return None;
     }
     let create_sym = dlsym_ptr(c"AudioHardwareCreateProcessTap");
     let destroy_sym = dlsym_ptr(c"AudioHardwareDestroyProcessTap");
     if create_sym.is_null() || destroy_sym.is_null() {
+        TAP_FAIL.store(2, Ordering::Relaxed);
+        crate::log::write("beat", "tap 失败②：dlsym 找不到 ProcessTap 符号（老系统）");
         return None;
     }
     let create_tap: unsafe extern "C" fn(*const c_void, *mut u32) -> i32 =
@@ -364,6 +391,8 @@ unsafe fn setup_tap(process: Option<u32>) -> Option<TapSession> {
         std::mem::transmute(objc_msgSend as *const ());
     let allocd = send_alloc(cls, sel(c"alloc"));
     if allocd.is_null() {
+        TAP_FAIL.store(5, Ordering::Relaxed);
+        crate::log::write("beat", "tap 失败③：CATapDescription alloc 返回空");
         return None;
     }
     // Some(obj) = 只混音白名单音乐软件那个进程（看电视不干扰节拍）；
@@ -391,6 +420,8 @@ unsafe fn setup_tap(process: Option<u32>) -> Option<TapSession> {
         }
     };
     if desc.is_null() {
+        TAP_FAIL.store(5, Ordering::Relaxed);
+        crate::log::write("beat", "tap 失败④：CATapDescription init 返回空");
         return None;
     }
     let name_cf = cfstr("silly-cat-beat");
@@ -400,9 +431,16 @@ unsafe fn setup_tap(process: Option<u32>) -> Option<TapSession> {
     send_set_bool(desc, sel(c"setPrivate:"), 1); // 私有 tap：不进系统设备列表
 
     let mut tap = 0u32;
-    let created = create_tap(desc, &mut tap) == 0 && tap != 0;
+    let status = create_tap(desc, &mut tap);
+    let created = status == 0 && tap != 0;
     send_release(desc, sel(c"release")); // HAL 建的时候已持有，所有权交还
     if !created {
+        TAP_FAIL.store(5, Ordering::Relaxed);
+        // 常见：没授权（弹框没出/被拒）这里返回错误
+        crate::log::write(
+            "beat",
+            &format!("tap 失败⑤：AudioHardwareCreateProcessTap {}", osstatus(status)),
+        );
         return None;
     }
     // tap 的 UID（CFString），挂到聚合设备时要用；HAL 属性按 Get 规则返回 +1 引用，
@@ -410,78 +448,123 @@ unsafe fn setup_tap(process: Option<u32>) -> Option<TapSession> {
     let tap_uid = match scalar::<*const c_void>(tap, TAP_UID, GLOBAL, 0) {
         Some(uid) if !uid.is_null() => uid,
         _ => {
+            TAP_FAIL.store(6, Ordering::Relaxed);
+            crate::log::write("beat", "tap 失败⑥：建成了 tap 但取不到 UID");
             destroy_tap(tap);
             return None;
         }
     };
 
-    // 私有聚合设备：只在猫自己的进程里可见（HAL 建的时候就拷贝了字典，CF 侧建完即放）
-    let keys = [cfstr("name"), cfstr("uid"), cfstr("private")];
+    // 私有聚合设备，tap list 随描述一起挂载。几个实测踩过的坑（1.4.3/1.4.4 诊断实证）：
+    // - kCFBooleanTrue 符号里存的是 CFBooleanRef 指针，必须解引用读出值；
+    //   把符号地址本身当对象传会让 CreateAggregateDevice 内部段错误崩溃。
+    // - tap list 的每项必须是 sub-tap 描述字典 {uid, drift}，不能是裸 UID 字符串：
+    //   裸字符串能让聚合设备建成，但设备不知道怎么驱动 tap，AudioDeviceStart 返回 'nope'。
+    // - tapautostart=true、stacked=false 是配 tap 聚合设备的标准描述（对照可跑实现核实）。
+    let true_ref = *(&kCFBooleanTrue as *const _ as *const *const c_void);
+    let false_ref = *(&kCFBooleanFalse as *const _ as *const *const c_void);
+    let sub_tap_keys = [cfstr("uid"), cfstr("drift")];
+    let sub_tap_values = [tap_uid, true_ref];
+    let sub_tap = CFDictionaryCreate(
+        ptr::null(),
+        sub_tap_keys.as_ptr() as *mut *const c_void,
+        sub_tap_values.as_ptr() as *mut *const c_void,
+        2,
+        ptr::null(),
+        ptr::null(),
+    );
+    let tap_list = CFArrayCreate(ptr::null(), [sub_tap].as_mut_ptr() as *mut *const c_void, 1, ptr::null());
+    let keys = [
+        cfstr("name"),
+        cfstr("uid"),
+        cfstr("private"),
+        cfstr("stacked"),
+        cfstr("tapautostart"),
+        cfstr("taps"),
+    ];
     let values = [
         cfstr("silly-cat-agg"),
-        cfstr(&format!("silly-cat-agg-{}", std::process::id())),
-        &kCFBooleanTrue as *const _ as *const c_void,
+        // UID 带序号：授权探测和真实采集并发建 tap 时避免同名聚合设备冲突
+        cfstr(&format!(
+            "silly-cat-agg-{}-{}",
+            std::process::id(),
+            AGG_SEQ.fetch_add(1, Ordering::Relaxed)
+        )),
+        true_ref,
+        false_ref,
+        true_ref,
+        tap_list as *const c_void,
     ];
     let dict = CFDictionaryCreate(
         ptr::null(),
         keys.as_ptr() as *mut *const c_void,
         values.as_ptr() as *mut *const c_void,
-        3,
+        6,
         ptr::null(),
         ptr::null(),
     );
     let mut aggregate = 0u32;
-    let agg_created =
-        AudioHardwareCreateAggregateDevice(dict, &mut aggregate) == 0 && aggregate != 0;
-    for k in keys.iter().chain(values[..2].iter()) {
+    let agg_status = AudioHardwareCreateAggregateDevice(dict, &mut aggregate);
+    let agg_created = agg_status == 0 && aggregate != 0;
+    for k in keys.iter().chain(sub_tap_keys.iter()).chain(values[..2].iter()) {
         CFRelease(*k);
     }
+    CFRelease(sub_tap);
+    CFRelease(tap_list);
+    CFRelease(tap_uid);
     CFRelease(dict);
     if !agg_created {
-        destroy_tap(tap);
-        CFRelease(tap_uid);
-        return None;
-    }
-    // 把 tap 挂进聚合设备（kAudioAggregateDevicePropertyTapList = CFArray<CFString UID>）
-    let list = CFArrayCreate(ptr::null(), [tap_uid].as_mut_ptr() as *mut *const c_void, 1, ptr::null());
-    let list_set = AudioObjectSetPropertyData(
-        aggregate,
-        &Address::new(AGG_TAP_LIST, GLOBAL, 0),
-        0,
-        ptr::null(),
-        size_of::<*const c_void>() as u32,
-        (&list as *const *const c_void).cast(),
-    ) == 0;
-    CFRelease(list);
-    CFRelease(tap_uid);
-    if !list_set {
-        AudioHardwareDestroyAggregateDevice(aggregate);
-        destroy_tap(tap);
-        return None;
-    }
-    if scalar::<Asbd>(aggregate, STREAM_FORMAT, GLOBAL, 0)
-        .map(|f| f.sample_rate.round() as u32)
-        .filter(|r| *r >= 8000)
-        .map(|r| CAP_RATE.store(r, Ordering::Relaxed))
-        .is_none()
-    {
-        AudioHardwareDestroyAggregateDevice(aggregate);
+        TAP_FAIL.store(7, Ordering::Relaxed);
+        crate::log::write(
+            "beat",
+            &format!("tap 失败⑦：CreateAggregateDevice {}", osstatus(agg_status)),
+        );
         destroy_tap(tap);
         return None;
     }
 
     let mut proc_id = 0u32;
-    if AudioDeviceCreateIOProcID(&mut proc_id, aggregate, Some(io_callback), ptr::null_mut()) != 0
-        || proc_id == 0
-        || AudioDeviceStart(aggregate, proc_id) != 0
-    {
-        if proc_id != 0 {
-            AudioDeviceDestroyIOProcID(aggregate, proc_id);
-        }
+    let io_status = AudioDeviceCreateIOProcID(aggregate, Some(io_callback), ptr::null_mut(), &mut proc_id);
+    if io_status != 0 || proc_id == 0 {
+        TAP_FAIL.store(10, Ordering::Relaxed);
+        crate::log::write(
+            "beat",
+            &format!("tap 失败⑩：CreateIOProcID {}", osstatus(io_status)),
+        );
         AudioHardwareDestroyAggregateDevice(aggregate);
         destroy_tap(tap);
         return None;
     }
+    let start_status = AudioDeviceStart(aggregate, proc_id);
+    if start_status != 0 {
+        TAP_FAIL.store(11, Ordering::Relaxed);
+        crate::log::write(
+            "beat",
+            &format!("tap 失败⑪：AudioDeviceStart {}", osstatus(start_status)),
+        );
+        AudioDeviceDestroyIOProcID(aggregate, proc_id);
+        AudioHardwareDestroyAggregateDevice(aggregate);
+        destroy_tap(tap);
+        return None;
+    }
+    // 采样率只能在启动后从聚合设备的输入流拿（inpt scope）；拿不到就用 48000 兜底，
+    // 不算失败（beat_detect 对小偏差不敏感，回调里按实际帧数喂）
+    match scalar::<Asbd>(aggregate, STREAM_FORMAT, INPUT, 0)
+        .map(|f| f.sample_rate.round() as u32)
+        .filter(|r| *r >= 8000)
+    {
+        Some(r) => CAP_RATE.store(r, Ordering::Relaxed),
+        None => crate::log::write("beat", "聚合设备输入流采样率取不到，用 48000 兜底"),
+    }
+    crate::log::write(
+        "beat",
+        &format!(
+            "tap 建成：进程级={} 聚合设备={} 采样率={}",
+            process.is_some(),
+            aggregate,
+            CAP_RATE.load(Ordering::Relaxed)
+        ),
+    );
     Some(TapSession { tap, aggregate, proc_id })
 }
 
@@ -516,8 +599,8 @@ pub fn beat_capture_start(process: Option<u32>) {
                 }
                 unsafe { teardown(session) };
             } else {
-                // 每次戴上耳机才试一次，不会刷屏；老系统/没符号/没授权都归这里
-                crate::log::write("beat", "节拍 tap 建不起来（macOS <14.2、没符号或没授权），回退默认节拍");
+                // 每次戴上耳机才试一次，不会刷屏；具体死在哪一步看上面的「tap 失败N」行
+                crate::log::write("beat", "节拍 tap 建不起来，回退默认节拍（原因见上一条 tap 失败日志）");
             }
             BEAT_RUNNING.store(false, Ordering::SeqCst);
             crate::beat_detect::reset();
@@ -532,4 +615,24 @@ pub fn beat_capture_start(process: Option<u32>) {
 pub fn beat_capture_stop() {
     BEAT_STOP.store(true, Ordering::SeqCst);
     crate::beat_detect::reset();
+}
+
+/// 录音授权探测：建一次临时 tap 并立即拆掉（几百毫秒），判断「录屏与系统录音 → 系统音频」
+/// 是否已授权。系统没有公开的查询 API，直接探测是最准的。
+/// 从没弹过框的用户这次探测会触发系统授权弹框，所以调用方必须放在后台线程，
+/// 让用户从容点允许/拒绝。
+/// 返回 "granted"=已授权；"denied"=未授权/被拒；"unsupported"=系统 <14.2 根本不支持。
+pub fn audio_permission_probe() -> &'static str {
+    if BEAT_RUNNING.load(Ordering::SeqCst) {
+        return "granted"; // 采集线程都在跑，早就授权过了
+    }
+    let session = unsafe { setup_tap(None) };
+    if let Some(s) = session {
+        unsafe { teardown(s) };
+        return "granted";
+    }
+    match TAP_FAIL.load(Ordering::Relaxed) {
+        1 | 2 => "unsupported", // CATapDescription 类/符号都不在，系统太老，弹框也不会有
+        _ => "denied",
+    }
 }
