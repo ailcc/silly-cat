@@ -1,11 +1,11 @@
 {
-  "version": "1.4.5",
-  "notes": "SillyCat 1.4.5（Windows 7 / 8 / 8.1 版）",
-  "pub_date": "2026-11-29T07:56:10.238Z",
+  "version": "1.4.6",
+  "notes": "SillyCat 1.4.6（Windows 7 / 8 / 8.1 版）",
+  "pub_date": "2026-11-29T13:53:30.267Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclFxR25xWk9UNitHdXVTWW1Ba3hsazhUTDBxa0RYSCt4MHZTN1gra2djQmZsQ2VkeTVBaitqc0FXSDBNQVlmZWJCb0FvVEtJd1M5YWFIV2E2bVhubVFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4OTU4CWZpbGU6U2lsbHlDYXRfMS40LjVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC41CmJNdDl4TmtHVFNBS2NxcUY3T1Fvb2N1Qmg3M0VFcmdQUkRLU3Bzc0tpVlBwR1dPWXcxNFBuQ0V0YjJ1UkJYWU1wN1Z6aWcrNGJpVXNXT3dEU1V0R0F3PT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_win7_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmRxT055ajlML0NtWUFxMlZOa3VJOFd1cnpXN1F1LzQ3ZTU5SXoyUTVUaHNjS0pzR2dQemRGd2hhNGxZS3Rrb0o0d1FLNXp5Z1Zkb1hPVmZDMnJWYlE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYwNDA0CWZpbGU6U2lsbHlDYXRfMS40LjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC42Cm1jZFY0UDFQZS9tYWhlRTloZ003U0lGSW1YOElxNDNkdTNSTUJWM05mcUUxSEVyWjRvUGhKNnI5ZVVPc0V0YklJYTlnVEpqNG5PYmJqUDFIOGVpa0F3PT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_win7_x64-setup.exe"
     }
   }
 }

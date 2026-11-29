@@ -1,39 +1,39 @@
 {
-  "version": "1.4.5",
+  "version": "1.4.6",
   "notes": "捣蛋奶牛猫桌宠。macOS 下载 .dmg（Intel 和 Apple Silicon 通用），Windows 下载 -setup.exe。Windows 7、8、8.1 下载文件名带 win7 的 -setup.exe，并先按 README 常见问题装好 WebView2 109。首次打开需要手动放行。",
-  "pub_date": "2026-11-29T07:47:34.534Z",
+  "pub_date": "2026-11-29T13:47:31.806Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclVZTkR4YzBpTWxJZXpTbnhJaHBBSGhHN0o1YzhWU05kZ09TU1ZaaitISWtLL3YxNlNjaUZFUVg3TThpbjZ5REhrRHd0Z1JRSEl2UzdhMy95bXFIelFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4MTU3CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC41CnlWZzZMMHJYWFlzWG9yYkRXVnVHdFFvbS84TXpCNk5OVXRLeER2Slp6QmZsbExqcGUvazh1OC9jSEN6dkEvR0NWcW94N1hSbEZ1aHZoenF4b0liSURnPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNGSzR4WnVBTmYyNm5UcHF5TTZYV25iUjJ1RXNoRVh6ZUNlMG1GTVVCSUpuaWxKOEswQ2lwcVM4V0UzTExRZUQ0OExSN1JjdW42ajJmWFpsdGtoV2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTU5NTc5CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC42Cmw2V29YdWNySEtuQ1ZYS0JJSWFGRjNtQkFsTnNvUkNDaUYxV2JlSEc1SERSeEJGRytaWElJOW1WWkxnakVJUWpPdTd1TllFK0M1MzVmV3FDUWFtVUFBPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclVZTkR4YzBpTWxJZXpTbnhJaHBBSGhHN0o1YzhWU05kZ09TU1ZaaitISWtLL3YxNlNjaUZFUVg3TThpbjZ5REhrRHd0Z1JRSEl2UzdhMy95bXFIelFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4MTU3CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC41CnlWZzZMMHJYWFlzWG9yYkRXVnVHdFFvbS84TXpCNk5OVXRLeER2Slp6QmZsbExqcGUvazh1OC9jSEN6dkEvR0NWcW94N1hSbEZ1aHZoenF4b0liSURnPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNGSzR4WnVBTmYyNm5UcHF5TTZYV25iUjJ1RXNoRVh6ZUNlMG1GTVVCSUpuaWxKOEswQ2lwcVM4V0UzTExRZUQ0OExSN1JjdW42ajJmWFpsdGtoV2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTU5NTc5CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC42Cmw2V29YdWNySEtuQ1ZYS0JJSWFGRjNtQkFsTnNvUkNDaUYxV2JlSEc1SERSeEJGRytaWElJOW1WWkxnakVJUWpPdTd1TllFK0M1MzVmV3FDUWFtVUFBPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_universal.app.tar.gz"
     },
     "darwin-universal": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclVZTkR4YzBpTWxJZXpTbnhJaHBBSGhHN0o1YzhWU05kZ09TU1ZaaitISWtLL3YxNlNjaUZFUVg3TThpbjZ5REhrRHd0Z1JRSEl2UzdhMy95bXFIelFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4MTU3CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC41CnlWZzZMMHJYWFlzWG9yYkRXVnVHdFFvbS84TXpCNk5OVXRLeER2Slp6QmZsbExqcGUvazh1OC9jSEN6dkEvR0NWcW94N1hSbEZ1aHZoenF4b0liSURnPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNGSzR4WnVBTmYyNm5UcHF5TTZYV25iUjJ1RXNoRVh6ZUNlMG1GTVVCSUpuaWxKOEswQ2lwcVM4V0UzTExRZUQ0OExSN1JjdW42ajJmWFpsdGtoV2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTU5NTc5CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC42Cmw2V29YdWNySEtuQ1ZYS0JJSWFGRjNtQkFsTnNvUkNDaUYxV2JlSEc1SERSeEJGRytaWElJOW1WWkxnakVJUWpPdTd1TllFK0M1MzVmV3FDUWFtVUFBPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_universal.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclVZTkR4YzBpTWxJZXpTbnhJaHBBSGhHN0o1YzhWU05kZ09TU1ZaaitISWtLL3YxNlNjaUZFUVg3TThpbjZ5REhrRHd0Z1JRSEl2UzdhMy95bXFIelFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4MTU3CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC41CnlWZzZMMHJYWFlzWG9yYkRXVnVHdFFvbS84TXpCNk5OVXRLeER2Slp6QmZsbExqcGUvazh1OC9jSEN6dkEvR0NWcW94N1hSbEZ1aHZoenF4b0liSURnPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNGSzR4WnVBTmYyNm5UcHF5TTZYV25iUjJ1RXNoRVh6ZUNlMG1GTVVCSUpuaWxKOEswQ2lwcVM4V0UzTExRZUQ0OExSN1JjdW42ajJmWFpsdGtoV2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTU5NTc5CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC42Cmw2V29YdWNySEtuQ1ZYS0JJSWFGRjNtQkFsTnNvUkNDaUYxV2JlSEc1SERSeEJGRytaWElJOW1WWkxnakVJUWpPdTd1TllFK0M1MzVmV3FDUWFtVUFBPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_universal.app.tar.gz"
     },
     "darwin-x86_64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclVZTkR4YzBpTWxJZXpTbnhJaHBBSGhHN0o1YzhWU05kZ09TU1ZaaitISWtLL3YxNlNjaUZFUVg3TThpbjZ5REhrRHd0Z1JRSEl2UzdhMy95bXFIelFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4MTU3CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC41CnlWZzZMMHJYWFlzWG9yYkRXVnVHdFFvbS84TXpCNk5OVXRLeER2Slp6QmZsbExqcGUvazh1OC9jSEN6dkEvR0NWcW94N1hSbEZ1aHZoenF4b0liSURnPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNGSzR4WnVBTmYyNm5UcHF5TTZYV25iUjJ1RXNoRVh6ZUNlMG1GTVVCSUpuaWxKOEswQ2lwcVM4V0UzTExRZUQ0OExSN1JjdW42ajJmWFpsdGtoV2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTU5NTc5CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC42Cmw2V29YdWNySEtuQ1ZYS0JJSWFGRjNtQkFsTnNvUkNDaUYxV2JlSEc1SERSeEJGRytaWElJOW1WWkxnakVJUWpPdTd1TllFK0M1MzVmV3FDUWFtVUFBPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_universal.app.tar.gz"
     },
     "darwin-universal-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclVZTkR4YzBpTWxJZXpTbnhJaHBBSGhHN0o1YzhWU05kZ09TU1ZaaitISWtLL3YxNlNjaUZFUVg3TThpbjZ5REhrRHd0Z1JRSEl2UzdhMy95bXFIelFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4MTU3CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC41CnlWZzZMMHJYWFlzWG9yYkRXVnVHdFFvbS84TXpCNk5OVXRLeER2Slp6QmZsbExqcGUvazh1OC9jSEN6dkEvR0NWcW94N1hSbEZ1aHZoenF4b0liSURnPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNGSzR4WnVBTmYyNm5UcHF5TTZYV25iUjJ1RXNoRVh6ZUNlMG1GTVVCSUpuaWxKOEswQ2lwcVM4V0UzTExRZUQ0OExSN1JjdW42ajJmWFpsdGtoV2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTU5NTc5CWZpbGU6U2lsbHlDYXQuYXBwLnRhci5negl2ZXJzaW9uOjEuNC42Cmw2V29YdWNySEtuQ1ZYS0JJSWFGRjNtQkFsTnNvUkNDaUYxV2JlSEc1SERSeEJGRytaWElJOW1WWkxnakVJUWpPdTd1TllFK0M1MzVmV3FDUWFtVUFBPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_universal.app.tar.gz"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNoWC9tSE11MnVNcFVXZkllWWQrVTBORjVqajJac1Mvc1B5dkhJdjZJTTQxeXFZUWxIait0d2FsSGcxbjZmZjJIaHZiRU5Hd0plN2FxZDNZVUh4RHdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4NDUwCWZpbGU6U2lsbHlDYXRfMS40LjVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC41CmI4MFlDeU9SY3R2ekw0eE9taGhoUlY3VHlocGIycysxU2FIOEU2ZGl2cmE2M1cxRlUxaDZmcVZKQ1lKV2I5ZDJ3dzcrQkRIbWZtUEVHNTB5VHBxVUN3PT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclZqRkdsVlE3ckUyL2ZTNGp3RUtZeVkyS0lYK2QvTGY0T0lRYVA0dXNPa3IwTmVQUU9DK2RWZ1pqSSswblk5WWNWL2dtZ0VRMEJTdHI0V3pNMGJTWncwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYwMDQ5CWZpbGU6U2lsbHlDYXRfMS40LjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC42CkJuT0hwMkw3Wk40c2pYWjZuV3FVeWxDSjBVQ25DSnBmRU1LcWpzQS9IOG1BaWFBVzJpRUtjZ3RHM0RzOTRxVkY0emNJaWVrRnJRTmx3T0tsOWYwRkR3PT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmNoWC9tSE11MnVNcFVXZkllWWQrVTBORjVqajJac1Mvc1B5dkhJdjZJTTQxeXFZUWxIait0d2FsSGcxbjZmZjJIaHZiRU5Hd0plN2FxZDNZVUh4RHdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTM4NDUwCWZpbGU6U2lsbHlDYXRfMS40LjVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC41CmI4MFlDeU9SY3R2ekw0eE9taGhoUlY3VHlocGIycysxU2FIOEU2ZGl2cmE2M1cxRlUxaDZmcVZKQ1lKV2I5ZDJ3dzcrQkRIbWZtUEVHNTB5VHBxVUN3PT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.5/SillyCat_1.4.5_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclZqRkdsVlE3ckUyL2ZTNGp3RUtZeVkyS0lYK2QvTGY0T0lRYVA0dXNPa3IwTmVQUU9DK2RWZ1pqSSswblk5WWNWL2dtZ0VRMEJTdHI0V3pNMGJTWncwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYwMDQ5CWZpbGU6U2lsbHlDYXRfMS40LjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC42CkJuT0hwMkw3Wk40c2pYWjZuV3FVeWxDSjBVQ25DSnBmRU1LcWpzQS9IOG1BaWFBVzJpRUtjZ3RHM0RzOTRxVkY0emNJaWVrRnJRTmx3T0tsOWYwRkR3PT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_x64-setup.exe"
     }
   }
 }
