@@ -28,7 +28,6 @@
     let enabled = opts.enabled !== false;
 
     // ---------- 节点 ----------
-    const scene = document.getElementById('scene');
     const g = document.createElementNS(SVG_NS, 'g');
     g.setAttribute('id', 'status-bar');
     g.setAttribute('pointer-events', 'none');
@@ -41,7 +40,8 @@
       `<rect class="sb-fill" x="${TRACK.x}" y="${TRACK.y}" width="0" height="${TRACK.h}" rx="${TRACK.h / 2}"/>`;
     // 画在散落的键帽、"哼"气泡之上，浮起的键名之下
     const fxLayer = document.getElementById('fx-layer');
-    scene.insertBefore(g, fxLayer);
+    // 插到 fx-layer 前面、同一父层（fx-layer 在 #zoom 组里，scene 不是它的直接父节点）
+    fxLayer.parentNode.insertBefore(g, fxLayer);
     const label = g.querySelector('.sb-label');
     const fill = g.querySelector('.sb-fill');
 

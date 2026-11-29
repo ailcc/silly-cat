@@ -1278,8 +1278,11 @@
       try {
         mods.push(make(ctx) || {});
       } catch (error) {
-        console.error('SillyCat module failed to start', error);
-        recordBootError('module: ' + (error && error.stack || error));
+        // DOMException 等没有 stack 的错误只打 [object DOMException] 排不了查，
+        // 把 name/message 一起带上（log_info 日志走 recordBootError 同样受益）
+        const detail = error && (error.stack || error.name + ': ' + error.message || String(error)) || String(error);
+        console.error('SillyCat module failed to start', detail, error);
+        recordBootError('module: ' + detail);
         mods.push({});
       }
     }

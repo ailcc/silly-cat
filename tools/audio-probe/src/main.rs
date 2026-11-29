@@ -2,6 +2,12 @@
 #[path = "../../../src-tauri/src/media_win.rs"]
 mod media_win;
 
+// media_win 的节拍采集回调引用 crate::beat_detect，这里同样以路径模块引入，
+// 让「主 crate」和「audio-probe crate」两个根下都能解析到同名模块
+#[cfg(windows)]
+#[path = "../../../src-tauri/src/beat_detect.rs"]
+mod beat_detect;
+
 #[cfg(not(windows))]
 fn main() {
     println!("{{\"supported\":false}}");

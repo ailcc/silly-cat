@@ -176,7 +176,9 @@
       if (headForward === on) return;
       headForward = on;
       // 拔键帽时，嘴越过键盘上沿到键面。
-      scene.insertBefore(head, on ? capsLayer : rear);
+      // capsLayer/rear 都在 #zoom 组里（scene 不是直接父节点），插到参照节点的父层保持相对层级
+      const ref = on ? capsLayer : rear;
+      ref.parentNode.insertBefore(head, ref);
     }
 
     function ragePaw(paw, t) {

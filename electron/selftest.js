@@ -366,13 +366,21 @@ async function run(ctx, check) {
   await check('preview_cat_size', async () => {
     const before = win.getBounds();
     try {
+      // 2026-11-29 起 size ≤ 1 窗口保持基准大小（场景由前端 #zoom 缩放、silly:cat-size 事件预览），
+      // 只有 > 1 才放大窗口
       await invoke('preview_cat_size', { size: 0.75 });
       const b = win.getBounds();
-      assert.equal(b.width, 315);
-      assert.equal(b.height, 259);
-      assert.equal(b.x + b.width, before.x + before.width);
-      assert.equal(b.y + b.height, before.y + before.height);
-      return '0.75 倍，右下角固定';
+      assert.equal(b.width, 420);
+      assert.equal(b.height, 345);
+      assert.equal(b.x, before.x);
+      assert.equal(b.y, before.y);
+      await invoke('preview_cat_size', { size: 1.5 });
+      const big = win.getBounds();
+      assert.equal(big.width, 630);
+      assert.equal(big.height, 518);
+      assert.equal(big.x + big.width, before.x + before.width);
+      assert.equal(big.y + big.height, before.y + before.height);
+      return '0.75 倍窗口不变 + 1.5 倍窗口放大，右下角固定';
     } finally {
       await invoke('preview_cat_size', { size: 1 });
     }

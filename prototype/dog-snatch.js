@@ -119,7 +119,10 @@
       const behind = frame?.held && frame.t >= TUCK;
       if (!!behind !== tucked) {
         tucked = !!behind;
-        scene.insertBefore(mouse, tucked ? el.body : mouseNext);
+        // 参照节点在 #zoom 组里（scene 不是直接父节点），插到它自己的父层保持相对层级
+        const ref = tucked ? el.body : mouseNext;
+        if (ref && ref.parentNode) ref.parentNode.insertBefore(mouse, ref);
+        else mouse.parentNode.appendChild(mouse);
       }
       if (!!frame?.held !== carried) {
         carried = !!frame?.held;
