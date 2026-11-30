@@ -1,11 +1,11 @@
 {
-  "version": "1.4.6",
-  "notes": "捣蛋猫 兼容版 1.4.6（Windows x64）",
-  "pub_date": "2026-11-29T13:55:17.781Z",
+  "version": "1.4.7",
+  "notes": "捣蛋猫 兼容版 1.4.7（Windows x64）",
+  "pub_date": "2026-11-30T11:58:11.892Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKclZ3V2ZISm9xSFdIRjJuZFZPK2ZaMTI0bjM1OExDRWx2U2ZMTlB4ZHpNWDVQb3R5SjBJUFdwQ3FQUFUvWmlTaXFTbDNFWEJtc0pnOEJKR21kNTRXR3dJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYwNTEzCWZpbGU6U2lsbHlDYXRfMS40LjZfZWxlY3Ryb25feDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC42ClRnbnVWYzlaTGFEaDdnaE5MRnMxNHl2R0hRV2xsellpK0hoNTN5WFBpZjJIQ0p2cXEwZTdvVDFhOUxpTEFHR2hIeFZHT2ttMHkwR0huUVlLNHdpVERRPT0K",
-      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.6/SillyCat_1.4.6_electron_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRYWxsV2FYMCtKcmFUMHVTVjVDbEN2ellYMFVTejJVSHRFVEhpbnBSU1lYbCtlbHFtZkZRd2R6VlJzcGxSaGg3ekhWZnV2ditJVlJFUGZKRzJKOC9ZZkJsNHI1ZjdmUXdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDM5ODg3CWZpbGU6U2lsbHlDYXRfMS40LjdfZWxlY3Ryb25feDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC43ClU5T0tpM0lzU3pDZmhUQkN0L1lTRUVwM2Roa1pnZFhrWWpYMEZzSzg1QW1ZZ1kvUnhNdkVOYWkzb25iejVLeUcxSmkzSEdjd2lrZGV1ZVBxRXJZWUFRPT0K",
+      "url": "https://gitee.com/ailcc/silly-cat/releases/download/v1.4.7/SillyCat_1.4.7_electron_x64-setup.exe"
     }
   }
 }
