@@ -9,12 +9,12 @@
   'use strict';
 
   function create(ctx, opts = {}) {
-    const { S, STATES, fx } = ctx;
+    const { S, STATES, fx, kb } = ctx;
     const demo = opts.demo && opts.demo.name === 'privacy' ? opts.demo : null;
     const A = { on: false, t0: -1e9, said: false, loopNext: 0 };
 
     function say(now) {
-      fx.spawn(window.SillyLines.get('privacy'), 400, 118, '', now);
+      fx.spawn(window.SillyLines.get('privacy'), 400 + (kb.petShift || 0), 118, '', now);
     }
 
     // 桌面版：监听 Rust 的密码框检测结果

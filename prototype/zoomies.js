@@ -19,7 +19,7 @@
   const ease = (p) => { const u = clamp(p, 0, 1); return u * u * (3 - 2 * u); };
 
   function create(ctx, opts = {}) {
-    const { S, STATES, fx, restPoint, paws } = ctx;
+    const { S, STATES, fx, restPoint, paws, kb } = ctx;
     const demo = opts.demo && DEMOS.includes(opts.demo.name) ? opts.demo : null;
     const frozen = demo && Number.isFinite(demo.at);
 
@@ -35,7 +35,7 @@
     function start(now) {
       F.runAt = now;
       F.lastT = 0;
-      fx.spawn(window.SillyLines.get('zoomies'), 400 + rand(-30, 30), 130, 'hot', now);
+      fx.spawn(window.SillyLines.get('zoomies'), 400 + (kb.petShift || 0) + rand(-30, 30), 130, 'hot', now);
     }
     function end(now) {
       F.runAt = -1e9;
@@ -94,7 +94,7 @@
 
       // 每趟起跑冒个「咻」
       for (const d of [D1, D2, D3]) {
-        if (F.lastT < d && t >= d) fx.spawn('咻', 400 + dashX(t) + rand(-20, 20), 150 + rand(-10, 10), '', now);
+        if (F.lastT < d && t >= d) fx.spawn('咻', 400 + (kb.petShift || 0) + dashX(t) + rand(-20, 20), 150 + rand(-10, 10), '', now);
       }
       F.lastT = t;
 

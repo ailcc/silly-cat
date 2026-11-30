@@ -19,7 +19,7 @@
     function say() {
       W.line = pick(window.SillyLines.get('quotes'));
       // 语录是完整句子，寿命给 2.6 秒（比浮键帽的 0.7 秒长）才看得清
-      ctx.fx.spawn(W.line, 400 + rand(-40, 40), 100, '', performance.now(), 2600);
+      ctx.fx.spawn(W.line, 400 + (ctx.kb.petShift || 0) + rand(-40, 40), 100, '', performance.now(), 2600);
       if (window.SillySounds) window.SillySounds.play('meow');
     }
 

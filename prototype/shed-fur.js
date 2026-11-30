@@ -30,7 +30,7 @@
       for (let i = 0; i < 12; i++) {
         const x = B.x + 14 + Math.random() * (B.w - 28);
         const y = B.y + 12 + Math.random() * (B.h - 24);
-        if (Math.abs(x - 400) > 90 || y > B.y + 60) return { x, y };
+        if (Math.abs(x - 400 - (kb.petShift || 0)) > 90 || y > B.y + 60) return { x, y };
       }
       return { x: B.x + 30, y: B.y + B.h - 20 };
     }

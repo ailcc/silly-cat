@@ -85,6 +85,9 @@
 
   function create(ctx, opts = {}) {
     const { S, STATES, fx, clamp } = ctx;
+    // 小奶猫走到大猫正前方趴下：锚点跟宠物走（108 键时大猫移到主键区中间，画面坐标也跟着变）
+    const catX = () => 400 + (ctx.kb.petShift || 0);
+    const lookPet = (x, y) => ({ x: x - (ctx.kb.petShift || 0), y }); // 画面坐标 -> 大猫目光（宠物坐标）
     const demo = opts.demo && opts.demo.name === 'visitor' ? opts.demo : null;
     const V = { phase: null, start: -1e9, next: 20e3, coatObj: { ...COAT[0], fancy: false }, random: false, purrTimer: null, flags: {}, tNow: 0 };
 
@@ -277,8 +280,17 @@
       }
     }
 
+    // 每次串门前把「走到大猫正前方」的锚点段对到宠物当前的画面位置
+    function anchorSegs() {
+      const cx = catX();
+      segOf('walk2').x1 = cx;
+      segOf('lie').x = cx;
+      segOf('stand').x = cx;
+      segOf('walk3').x0 = cx;
+    }
     function startVisit(now) {
       V.phase = 'play'; V.start = now; V.flags = {};
+      anchorSegs();
       // 毛色：演示用固定花色；开关开 = 每次随机生成一套（底色 + 斑点 / 条纹 / 白手套 / 白尾尖）；关 = 原来的三色随机
       V.coatObj = demo ? { ...DEMO_COAT }
         : (V.random ? makeRandomCoat() : { ...COAT[Math.floor(Math.random() * COAT.length)], fancy: false });
@@ -323,13 +335,13 @@
       const t = now - V.start;
       if (t < FLEE.freeze) return { id: 'slap-up', x: 400 + (paw.side === 'L' ? 40 : -40), y: 310, tau: 90 };
       if (t < FLEE.slap) return { id: 'slap-down', x: 400, y: 485, tau: 45 };
-      return null; // 拍完松手，爪子自己回到原来的位置
+      return null; // 拍完松手，爪子自己回到原来的位置（目标都是宠物坐标）
     }
     function runOff(now) {
       V.start = now - segOf('stand').start; // 从起身段开始播，趴着先爬起来再走
       V.flags.lie = false;
       stopPurr();
-      fx.spawn('喵！？', 400, 250, '', now);
+      fx.spawn('喵！？', catX(), 250, '', now);
     }
 
     // 空闲判定：键盘和鼠标都要闲满 12 秒。以前这里读的是 S.lastInputAt——这个字段根本
@@ -352,7 +364,7 @@
       if (t >= segOf('lie').start && t < segOf('walk3').start) {
         if (V.buddy) {
           V.lookUntil = now + 1500;
-          if (Math.random() < 0.25) fx.spawn('喵～', 440, 455, '', now);
+          if (Math.random() < 0.25) fx.spawn('喵～', catX() + 40, 455, '', now);
           return;
         }
         (Math.random() < 0.5 ? scareOff : runOff)(now);
@@ -382,19 +394,20 @@
     function poseFlee(now, P) {
       const t = now - V.start;
       V.tNow = t;
-      let x = 400, y = Y_KEYS, rot = 0;
+      const homeX = catX();
+      let x = homeX, y = Y_KEYS, rot = 0;
       // 小奶猫：先吓得一缩，被拍中后飞出去
       if (t < FLEE.slap) {
         x -= Math.sin(clamp(t / FLEE.slap, 0, 1) * Math.PI) * 6;
       } else {
         const fp = clamp((t - FLEE.slap) / FLEE.fly, 0, 1);
-        x = 400 + 560 * fp;
+        x = homeX + 560 * fp;
         y = Y_KEYS - Math.sin(fp * Math.PI) * 300 + 60 * fp * fp;
         rot = 720 * fp;
         if (!V.flags.oww) {
           V.flags.oww = true;
-          fx.spawn('啪！！', 420, 430, 'angry', now);
-          fx.spawn('喵嗷——！', 580, 350, 'angry', now);
+          fx.spawn('啪！！', homeX + 20, 430, 'angry', now);
+          fx.spawn('喵嗷——！', homeX + 180, 350, 'angry', now);
           if (window.SillySounds) window.SillySounds.play('meow');
         }
       }
@@ -413,8 +426,8 @@
       E.shadow.setAttribute('cx', x.toFixed(1));
       E.shadow.setAttribute('cy', (Y_KEYS + 5).toFixed(1));
       if (t >= FLEE.end) { endVisit(now); return; }
-      // 大猫目送它飞出去
-      P.look = { x, y: y - 30 };
+      // 大猫目送它飞出去（目光用宠物坐标）
+      P.look = lookPet(x, y - 30);
       P.earDroop -= 3;
       if (!listening()) S.lastInput = now; // 听歌时别刷新：不然听歌会被当成"用户有输入"掐断
     }
@@ -427,6 +440,7 @@
             V.frozenInit = true; V.coatObj = { ...DEMO_COAT }; coatEls(); V.phase = 'play';
             // &buddy=1：演示跟班局，趴下段拉长到 150 秒，冻结时刻能稳定落在打盹里
             if (demo.buddy) { V.buddy = true; segOf('lie').t = 150000; rebuildTimeline(); }
+            anchorSegs();
             E.layer.style.display = '';
           }
           V.start = now - demo.at;
@@ -452,11 +466,11 @@
       // 到位的小剧场：跳上键盘时打招呼，趴下时大猫打呼噜
       if (seg.name === 'step1' && !V.flags.greet) {
         V.flags.greet = true;
-        fx.spawn(window.SillyLines.get('visitorGreet'), 430, 240, '', now);
+        fx.spawn(window.SillyLines.get('visitorGreet'), 430 + (ctx.kb.petShift || 0), 240, '', now);
       }
       if (seg.name === 'lie' && !V.flags.lie) {
         V.flags.lie = true;
-        fx.spawn(window.SillyLines.get('visitorPurr'), 400, 250, '', now);
+        fx.spawn(window.SillyLines.get('visitorPurr'), catX(), 250, '', now);
         if (window.SillySounds) {
           window.SillySounds.startPurr();
           V.purrTimer = setTimeout(stopPurr, Math.max(0, seg.start + seg.t - t) | 0);
@@ -496,7 +510,7 @@
       const twitch = lieK < 0.5 && (t % 3400) < 160;
       E.ears.l.setAttribute('transform', twitch ? 'rotate(-12 -18 -12)' : '');
       E.ears.r.setAttribute('transform', twitch ? 'rotate(12 18 -12)' : '');
-      const look = Math.max(-3.2, Math.min(3.2, (400 - x) * 0.04));
+      const look = Math.max(-3.2, Math.min(3.2, (catX() - x) * 0.04));
       E.pupils.setAttribute('transform', `translate(${look.toFixed(1)} ${(lieK * 1.6).toFixed(1)})`);
 
       // 尾巴：走路翘着左右摆，趴下时顺着身后斜垂到地面（带呼吸轻轻晃）
@@ -514,7 +528,7 @@
 
       // 大猫的反应：盯着小家伙看，耳朵放松；做客期间算「有事发生」别让它睡着
       // （听歌时例外：听歌自己有清醒压着，刷新 lastInput 反而会把听歌掐断）
-      P.look = { x, y: gy - 30 };
+      P.look = lookPet(x, gy - 30);
       P.earDroop -= 3;
       if (!listening()) S.lastInput = now;
     }

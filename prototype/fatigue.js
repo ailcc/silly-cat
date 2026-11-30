@@ -27,7 +27,7 @@
   const DEMOS = ['tired', 'sigh', 'angry', 'rage', 'strike', 'repair'];
 
   function create(ctx, opts = {}) {
-    const { S, STATES, kb, paws, clamp, f1 } = ctx;
+    const { S, STATES, kb, paws, clamp, f1, sceneToPet } = ctx;
     const $ = (id) => document.getElementById(id);
     let workSec = opts.workSeconds || 90;
     let restSec = opts.restSeconds || 20;
@@ -340,7 +340,8 @@
     function slamPoint() { const H = ctx.mouseHome(); return { x: H.x + (mouseDir() < 0 ? 12 : -12), y: 566 }; }
     function overheadPoint() {
       const { x, y } = window.SillySpecies.current.fatigue.rage.overhead;
-      return { x: window.SillySpecies.current.rig.turnX + mouseDir() * x, y };
+      // 举鼠标的点是画面坐标（和鼠标家/砸落点同系），所以中线要加上宠物组的平移
+      return { x: window.SillySpecies.current.rig.turnX + (kb.petShift || 0) + mouseDir() * x, y };
     }
 
     // 发飙时鼠标的位置（被抓起、举高、砸下、压扁）
@@ -380,13 +381,13 @@
       if (t < MOUSE_T0) {
         const c = ((t - SMASH_T0) % SMASH_CYCLE) / SMASH_CYCLE, up = c < 0.6;
         return up ? { id: 'rage', x: rig.turnX + side * raised.x, y: raised.y, tau: 45 }
-          : { id: 'rage', ...fitKeyboard(rig.turnX + side * smash.x, smash.y), tau: 12, pressing: true };
+          : { id: 'rage', ...sceneToPet(fitKeyboard(rig.turnX + side * smash.x, smash.y)), tau: 12, pressing: true };
       }
       const tm = t - MOUSE_T0;
       if (tm < M_END) {
         if (paw === ctx.mousePaw()) {
-          if (tm < M_SPLIT) { const m = rageMousePose(tm); return { id: 'rage', x: m.x, y: m.y - 16, tau: tm < M_REACH ? 40 : 7, pressing: tm >= M_HIT }; }
-          const T = slamPoint();
+          if (tm < M_SPLIT) { const m = sceneToPet(rageMousePose(tm)); return { id: 'rage', x: m.x, y: m.y - 16, tau: tm < M_REACH ? 40 : 7, pressing: tm >= M_HIT }; }
+          const T = sceneToPet(slamPoint());
           if (tm < M_PAT0) return { id: 'rage', x: T.x + 6, y: T.y - 70, tau: 40 };
           if (tm < M_PAT1) return { id: 'rage', x: T.x + 6, y: T.y - 12, tau: 10, pressing: true }; // 补一爪拍扁
           return { id: 'rage', x: T.x + 6, y: T.y - 40, tau: 60 };
@@ -407,18 +408,18 @@
           if (!best || st > best.st) best = { d, st };
         }
         if (best) {
-          const k = kbToScene(kb.center(best.d.code));
+          const k = sceneToPet(kbToScene(kb.center(best.d.code)));
           const arrive = best.st + CAP_FLY;
           return { id: 'repair', x: k.x, y: k.y - 8, tau: 9, pressing: t >= arrive - 20 && t < arrive + 50 };
         }
         return { id: 'repair', ...ctx.restPoint(paw.side), tau: 40 };
       }
       if (t < WIPE_T1) {
-        if (paw.side === 'L') { const c = clothPoint(t); return { id: 'repair', x: c.x, y: c.y - 4, tau: 10, pressing: true }; }
+        if (paw.side === 'L') { const c = sceneToPet(clothPoint(t)); return { id: 'repair', x: c.x, y: c.y - 4, tau: 10, pressing: true }; }
         return { id: 'repair', ...ctx.restPoint(paw.side), tau: 60 };
       }
       if (paw === ctx.mousePaw() && t < SPARKLE_T0) {
-        const H = ctx.mouseHome();
+        const H = sceneToPet(ctx.mouseHome());
         if (t < FIX_PAT0) return { id: 'repair', x: H.x, y: H.y - 60, tau: 40 };
         const p = (t - FIX_PAT0) / (FIX_PAT1 - FIX_PAT0);
         return p < 0.4 ? { id: 'repair', x: H.x, y: H.y - 56, tau: 20 } : { id: 'repair', x: H.x, y: H.y - 14, tau: 9, pressing: true };

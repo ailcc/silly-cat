@@ -121,11 +121,16 @@
     const left = bounds.x + 4, right = bounds.x + bounds.w - 4;
     const top = bounds.y + 4, bottom = bounds.y + bounds.h - 6;
 
+    // 宠物（猫/狗）应坐在主键区（62 键部分）的正中间。宠物在代码里的锚点是画面 x=400，
+    // petShift = 主键区中心（经 180° 旋转映射后的画面 x）- 400：62 键 = 0，108 键 = +82.5（主键区偏画面右侧）。
+    const petShiftVal = 2 * pivot.x - (X0 + 7.5 * U) - 400;
+
     const api = {
       style,
       pivot,
       heightScale: KH / COMPACT.height,
       caseScale: { x: bounds.w / COMPACT.bounds.w, y: bounds.h / COMPACT.bounds.h },
+      petShift: petShiftVal,
       has: (code) => keys.has(code),
       // 返回画面坐标
       center(code) {
@@ -138,8 +143,8 @@
         // 先在键盘本地坐标里找物理位置（F 键在数字行外侧、方向键在右下角……）
         const local = localEdge(code, side === 'L' ? 'left' : 'right');
         const p = toScreen(local);
-        // 再限制在这只爪所在的画面半边
-        p.x = side === 'L' ? Math.max(p.x, 408) : Math.min(p.x, 392);
+        // 再限制在这只爪所在的画面半边（跟随宠物位置）
+        p.x = side === 'L' ? Math.max(p.x, 408 + petShiftVal) : Math.min(p.x, 392 + petShiftVal);
         return p;
       },
       setDown(code, on) {

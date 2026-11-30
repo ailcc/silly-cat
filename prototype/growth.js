@@ -11,6 +11,7 @@
 
   function create(ctx, opts = {}) {
     const { fx } = ctx;
+    const shift = () => ctx.kb.petShift || 0;
     const demo = opts.demo && opts.demo.name === 'growth' ? opts.demo : null;
     const G = { scarf: false, crown: false, collar: false, seen: -1 };
 
@@ -98,9 +99,9 @@
 
     function apply(v) {
       const scarf = v >= SCARF_AT, crown = v >= CROWN_AT, collar = v >= COLLAR_AT;
-      if (scarf && !G.scarf) fx.spawn('好感度 ' + SCARF_AT + '！解锁小红围巾', 400, 88, 'hot', performance.now());
-      if (crown && !G.crown) fx.spawn('好感度 ' + CROWN_AT + '！解锁小皇冠', 400, 88, 'hot', performance.now());
-      if (collar && !G.collar) fx.spawn('好感度 ' + COLLAR_AT + '！解锁铃铛项圈', 400, 88, 'hot', performance.now());
+      if (scarf && !G.scarf) fx.spawn('好感度 ' + SCARF_AT + '！解锁小红围巾', 400 + shift(), 88, 'hot', performance.now());
+      if (crown && !G.crown) fx.spawn('好感度 ' + CROWN_AT + '！解锁小皇冠', 400 + shift(), 88, 'hot', performance.now());
+      if (collar && !G.collar) fx.spawn('好感度 ' + COLLAR_AT + '！解锁铃铛项圈', 400 + shift(), 88, 'hot', performance.now());
       if ((scarf && !G.scarf) || (crown && !G.crown) || (collar && !G.collar)) {
         if (window.SillySounds) window.SillySounds.play('meow');
         G.seen = v;
@@ -116,7 +117,7 @@
       syncDecor(); // 国庆披风藏围巾（visibility）时也要跟着挪铃铛挂点；内部按 key 去重，开销可忽略
       const aff = window.SillyAffection;
       if (demo) {
-        if (!G.demoInit) { G.demoInit = true; apply(COLLAR_AT); fx.spawn('三件装扮都戴上了', 400, 72, '', now); }
+        if (!G.demoInit) { G.demoInit = true; apply(COLLAR_AT); fx.spawn('三件装扮都戴上了', 400 + shift(), 72, '', now); }
         return;
       }
       const v = aff ? aff.get().v : 0;

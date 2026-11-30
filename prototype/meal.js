@@ -92,7 +92,8 @@
 
     // ---------- 爪子：伸到碗沿上叩三下 ----------
     function bowlPoint(press) {
-      return { x: BOWL.x - 16, y: BOWL.y - 26 - 2 * press };
+      // 盆是画面家具，爪子目标用宠物坐标
+      return { x: BOWL.x - (kb.petShift || 0) - 16, y: BOWL.y - 26 - 2 * press };
     }
     function forcedPawTarget(paw, now) {
       if (F.runAt <= 0 || paw !== bowlPaw()) return null;
@@ -137,7 +138,7 @@
       }
       if (F.runAt <= 0) return;
       const t = now - F.runAt;
-      const bowl = { x: BOWL.x, y: BOWL.y - 34 };
+      const bowl = { x: BOWL.x - (kb.petShift || 0), y: BOWL.y - 34 };
       const front = { x: 400, y: 178 };
       if (t < LOOK) P.look = front;
       else if (t < REACH) P.look = { x: lerp(front.x, bowl.x, ease((t - LOOK) / (REACH - LOOK))), y: lerp(front.y, bowl.y, ease((t - LOOK) / (REACH - LOOK))) };

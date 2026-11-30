@@ -67,19 +67,19 @@
           W.phase = 'wait'; W.start = now;
           if (!W.said) {
             W.said = true;
-            ctx.fx.spawn(window.SillyLines.get('waterRemind'), 520, 130, '', performance.now());
+            ctx.fx.spawn(window.SillyLines.get('waterRemind'), 520 + (ctx.kb.petShift || 0), 130, '', performance.now());
             if (window.SillySounds) window.SillySounds.play('tap');
           }
         }
       } else if (W.phase === 'wait') {
         // 猫盯着杯子和你
-        P.look = { x: END_X, y: END_Y - 40 };
+        P.look = { x: END_X - (ctx.kb.petShift || 0), y: END_Y - 40 };
         P.earDroop += 3;
         P.headRot += 4;
         // 摸头 = 喝过了
         if (S.pet) {
           retract(now, false);
-          ctx.fx.spawn(window.SillyLines.get('waterGood'), 400, 100, 'hot', performance.now());
+          ctx.fx.spawn(window.SillyLines.get('waterGood'), 400 + (ctx.kb.petShift || 0), 100, 'hot', performance.now());
           if (window.SillySounds) window.SillySounds.play('meow');
         } else if (!demo && now - W.start >= IGNORE_MS) {
           retract(now, true); // 晾了：提前再来

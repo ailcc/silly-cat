@@ -22,7 +22,7 @@
   const ease = (p) => { const u = clamp(p, 0, 1); return u * u * (3 - 2 * u); };
 
   function create(ctx, opts = {}) {
-    const { S, STATES, fx, mousePoint, mousePaw, mouseHome } = ctx;
+    const { S, STATES, fx, mousePoint, mousePaw, mouseHome, sceneToPet, petToScene } = ctx;
     const demo = opts.demo && DEMOS.includes(opts.demo.name) ? opts.demo : null;
     const frozen = demo && Number.isFinite(demo.at);
 
@@ -35,12 +35,12 @@
 
     function trigger(now) {
       F.pounceAt = now;
-      F.aim = mousePoint();
+      F.aim = sceneToPet(mousePoint()); // 扑击认准的鼠标位置（宠物坐标）
       // 大多数时候扑个正着；偶尔（demo 里更容易遇到）扑空，露出懊恼
       F.miss = opts.demo?.miss ? true : Math.random() < (demo ? 0.5 : MISS_RATE);
       F.oww = false;
       const m = F.aim;
-      fx.spawn(window.SillyLines.get('pounceGo'), clamp(m.x + lean() * 26, 60, 740), m.y - 46, 'hot', now);
+      fx.spawn(window.SillyLines.get('pounceGo'), clamp(petToScene(m).x + lean() * 26, 60, 740), m.y - 46, 'hot', now);
       if (window.SillySounds) window.SillySounds.play('meow');
     }
     function cancel(now) {
@@ -99,7 +99,7 @@
         return null;
       }
       if (t < CROUCH || t >= HOLD) return null; // 蓄势和松手阶段爪子自己安排
-      const m = mousePoint();
+      const m = sceneToPet(mousePoint());
       const holding = t >= LEAP + 120;
       if (paw === mousePaw()) {
         return { id: 'pounce', x: m.x, y: m.y - 4, tau: holding ? 7 : 9, pressing: holding };
@@ -110,13 +110,13 @@
     // ---------- 姿态：蓄势压低 -> 扑出去 -> 抱着晃 -> 得意（扑空：拍空后懊恼地坐回来） ----------
     function pose(now, dt, rm, P) {
       if (frozen) { // 冻结帧：把扑击钉在时间轴上，方便调试截图
-        if (!F.demoInit) { F.demoInit = true; F.miss = !!opts.demo?.miss; F.aim = mousePoint(); }
+        if (!F.demoInit) { F.demoInit = true; F.miss = !!opts.demo?.miss; F.aim = sceneToPet(mousePoint()); }
         F.pounceAt = now - demo.at;
       }
       if (F.pounceAt <= 0) return;
       const t = now - F.pounceAt;
       const d = lean();
-      const m = mousePoint();
+      const m = sceneToPet(mousePoint());
       if (t < CROUCH) {
         const e = ease(t / CROUCH);
         P.bodyY += 6 * e;                 // 压低身子
@@ -144,7 +144,7 @@
           P.look = m;                    // 目送鼠标扬长而去
           if (!F.oww) {
             F.oww = true;
-            fx.spawn(window.SillyLines.get('pounceMiss'), clamp(F.aim.x, 60, 700), F.aim.y - 60, 'angry', now, 1500);
+            fx.spawn(window.SillyLines.get('pounceMiss'), clamp(petToScene(F.aim).x, 60, 700), F.aim.y - 60, 'angry', now, 1500);
           }
         }
         P.tailAmp = Math.max(P.tailAmp || 0, 10);

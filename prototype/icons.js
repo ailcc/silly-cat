@@ -245,7 +245,8 @@
       if (!frame || !frame.acting) return null;
       const target = pawTarget(frame, now);
       if (!target) return null;
-      return { x: target.x, y: target.y, tau: target.tau ?? 16, pressing: target.pressing };
+      // 卡片是场景家具（画面坐标），爪子目标是宠物坐标：换算到宠物这边
+      return { x: target.x - (kb.petShift || 0), y: target.y, tau: target.tau ?? 16, pressing: target.pressing };
     }
 
     function pose(now, dt, rm, P) {
@@ -253,11 +254,11 @@
       if (!frame || !frame.acting) return;
       const { t } = frame;
       const c = cardAt(run.card);
-      const look = { x: c.x + 6, y: c.y - 34 };
+      const look = { x: c.x - (kb.petShift || 0) + 6, y: c.y - 34 };
       if (t < REACH) P.look = { x: 400, y: 190 };
       else P.look = look;
       P.headRot += 3 * ease((t - REACH) / 250) * (1 - ease((t - (run.shove ? SHOVE : DONE - 400)) / 300));
-      if (run.shove && t >= RELEASE && t < SMUG) P.look = { x: c.x + 60, y: c.y + 60 };
+      if (run.shove && t >= RELEASE && t < SMUG) P.look = { x: c.x - (kb.petShift || 0) + 60, y: c.y + 60 };
       if (t >= (run.shove ? SMUG : DONE - 500) && t < (run.shove ? END : DONE)) {
         P.eyesHappy = true;
         const from = run.shove ? SMUG : DONE - 500, to = run.shove ? END : DONE;
@@ -277,7 +278,8 @@
         for (const offset of Object.values(S.pupil)) { offset.x = 0; offset.y = 1; }
       }
       for (const paw of [paws.L, paws.R]) {
-        const target = (paw === myPaw() && pawTarget(frame, now)) || restPoint(paw.side);
+        const raw = (paw === myPaw() && pawTarget(frame, now)) || null;
+        const target = raw ? { x: raw.x - (kb.petShift || 0), y: raw.y, pressing: raw.pressing } : restPoint(paw.side);
         paw.x = target.x; paw.y = target.y; paw.press = target.pressing ? 1 : 0; paw.lift = 0;
       }
       P.tailAmp = P.tailAmp ?? (rm ? 0 : 9);

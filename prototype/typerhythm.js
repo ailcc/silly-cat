@@ -24,7 +24,8 @@
   function showBubble(sec) {
     if (sec === bubbleSec) return;
     if (!bubble) {
-      const layer = document.getElementById('fx-layer');
+      // 挂在 pet-float 里（跟随宠物平移）：气泡以猫头顶（宠物坐标 x=400）为锚
+      const layer = document.getElementById('pet-float');
       if (!layer) return;
       bubble = document.createElementNS(SVG_NS, 'g');
       bubble.setAttribute('class', 'keycap-fx angry');
@@ -105,7 +106,7 @@
           W.cover = false;
           W.cooldownUntil = now + (demo ? 1500 : CALM_DOWN); // demo 循环：歇 1.5 秒接着演
           hideBubble();
-          if (!W.saidRelax) { ctx.fx.spawn(window.SillyLines.get('typeRelax'), 470, 108, '', performance.now()); W.saidRelax = true; }
+          if (!W.saidRelax) { ctx.fx.spawn(window.SillyLines.get('typeRelax'), 470 + (ctx.kb.petShift || 0), 108, '', performance.now()); W.saidRelax = true; }
           W.fastSince = -1; W.saidFast = false;
           return;
         }
@@ -136,7 +137,7 @@
         return;
       } else if (held >= FAST_MS && !W.saidFast) {
         W.saidFast = true;
-        ctx.fx.spawn(window.SillyLines.get('typeFast'), 480 + (Math.random() * 2 - 1) * 20, 104, 'hot', performance.now());
+        ctx.fx.spawn(window.SillyLines.get('typeFast'), 480 + (ctx.kb.petShift || 0) + (Math.random() * 2 - 1) * 20, 104, 'hot', performance.now());
       }
 
       // 快速打字时的姿态：眼睛瞪圆、耳朵立起、尾巴快甩

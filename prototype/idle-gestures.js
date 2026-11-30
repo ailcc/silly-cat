@@ -50,16 +50,16 @@
       if (G.act.name === 'stretch') {
         if (t < 180 || t > 1150) return null;
         const c = ctx.kb.center(paw.side === 'L' ? 'KeyV' : 'KeyN');
-        return c ? { id: 'ig-stretch', x: c.x, y: c.y - 10, tau: 130 } : null;
+        return c ? { id: 'ig-stretch', x: c.x - (ctx.kb.petShift || 0), y: c.y - 10, tau: 130 } : null;
       }
       if (G.act.name !== 'groom' || paw.side !== 'L') return null;
       if (t < 950) { // 舔爪：爪子抵在嘴边，吐舌头
-        const m = ctx.headToScene(400, 246);
+        const m = ctx.sceneToPet(ctx.headToScene(400, 246));
         return { id: 'ig-groom', x: m.x, y: m.y, tau: 26, pressing: t > 380 };
       }
       // 洗脸：左右脸颊来回抹
       const k = Math.floor((t - 950) / 460);
-      const c = ctx.headToScene(k % 2 ? 326 : 474, k % 2 ? 246 : 240);
+      const c = ctx.sceneToPet(ctx.headToScene(k % 2 ? 326 : 474, k % 2 ? 246 : 240));
       return { id: 'ig-groom', x: c.x, y: c.y, tau: 30, pressing: true };
     }
 

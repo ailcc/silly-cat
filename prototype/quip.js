@@ -42,7 +42,7 @@
       W.line = usable.length ? pick(usable) : null;
       if (!W.line) return; // 没有能说的就不说，稍后再试
       // 吐槽是完整句子，寿命 2.6 秒才看得清
-      ctx.fx.spawn(W.line, 400 + rand(-40, 40), 100, '', performance.now(), 2600);
+      ctx.fx.spawn(W.line, 400 + (ctx.kb.petShift || 0) + rand(-40, 40), 100, '', performance.now(), 2600);
       if (window.SillySounds) window.SillySounds.play('meow');
     }
 

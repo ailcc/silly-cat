@@ -54,7 +54,7 @@
       if (path >= HUNT_PATH) {
         if (!A.said && A.huntK < 0.2) {
           A.said = true;
-          fx.spawn(window.SillyLines.get('stare'), 505, 130, '', now);
+          fx.spawn(window.SillyLines.get('stare'), 505 + (ctx.kb.petShift || 0), 130, '', now);
         }
         A.huntUntil = now + HUNT_HOLD;
       } else if (A.huntK < 0.05) A.said = false;
@@ -65,7 +65,7 @@
       const awake = S.state !== STATES.ASLEEP && P.turnSX === 1 && !P.hideCat && !P.mouseAbs;
       if (p && awake) {
         const k = (S.state === STATES.DROWSY ? 0.5 : 1) * (1 + 0.4 * A.huntK);
-        const nx = clamp((p.x - 400) / 340, -1, 1), ny = clamp((p.y - 250) / 280, -1, 1);
+        const nx = clamp((p.x - (ctx.kb.petShift || 0) - 400) / 340, -1, 1), ny = clamp((p.y - 250) / 280, -1, 1);
         A.nx = approach(A.nx, nx, dt, 130);
         A.ny = approach(A.ny, ny, dt, 130);
         P.headX += A.nx * 9 * k;
@@ -89,7 +89,7 @@
         P.earDroop += 2.5 * k;
         P.tailAmp = (P.tailAmp ?? 9) + 6 * k;
         P.tailSpeed += 0.012 * k;
-        if (p && awake) P.look = p;
+        if (p && awake) P.look = { x: p.x - (ctx.kb.petShift || 0), y: p.y };
       }
     }
 

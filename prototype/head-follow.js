@@ -28,7 +28,7 @@
             (S.state !== STATES.AWAKE && S.state !== STATES.DROWSY)) {
           x = y = 0;
         } else {
-          const point = followsPointer(now, P) ? pointerInScene() : null;
+          const point = followsPointer(now, P) ? ctx.sceneToPet(pointerInScene()) : null;
           const centers = eyes?.centers;
           const origin = centers && { x: (centers.L.x + centers.R.x) / 2, y: (centers.L.y + centers.R.y) / 2 };
           const target = point ? direction(point, origin) : { x: 0, y: 0 };

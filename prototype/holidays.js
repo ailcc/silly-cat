@@ -217,12 +217,13 @@
 
     function say(mode, now) {
       const line = pick(LINES()[mode] || ['…']);
+      const s = ctx.kb.petShift || 0; // 台词在猫头顶上方，跟宠物坐标走
       if (mode === 'valentine' || mode === 'newyear') {
-        ctx.fx.spawn(line, 400 + rand(-30, 30), 104, 'hot', performance.now());
-        if (mode === 'valentine') ctx.fx.spawn('♥', 470 + rand(-24, 24), 140, 'hot', performance.now());
-        else ctx.fx.spawn('✦', 340 + rand(-24, 24), 150, 'hot', performance.now());
+        ctx.fx.spawn(line, 400 + s + rand(-30, 30), 104, 'hot', performance.now());
+        if (mode === 'valentine') ctx.fx.spawn('♥', 470 + s + rand(-24, 24), 140, 'hot', performance.now());
+        else ctx.fx.spawn('✦', 340 + s + rand(-24, 24), 150, 'hot', performance.now());
       } else {
-        ctx.fx.spawn(line, 400 + rand(-36, 36), 100, '', performance.now());
+        ctx.fx.spawn(line, 400 + s + rand(-36, 36), 100, '', performance.now());
       }
       if (window.SillySounds) window.SillySounds.play('meow');
     }
@@ -253,7 +254,7 @@
       } else if (mode === 'christmas' || mode === 'national') {
         P.earDroop -= 2; // 戴帽子/披风，精神一点
       } else if (mode === 'halloween') {
-        P.look = { x: 742, y: 440 }; // 偷瞄自己的南瓜灯
+        P.look = { x: 742 - (ctx.kb.petShift || 0), y: 440 }; // 偷瞄自己的南瓜灯（南瓜是画面物件，目光转宠物坐标）
       }
 
       // 春节烟花：隔几分钟放一簇，放完的 1.2 秒里猫抬头看
@@ -261,7 +262,7 @@
         firework(now);
         W.nextFw = now + (demo ? 2600 : rand(FW_EVERY[0], FW_EVERY[1]));
       }
-      if (W.fwLook && now < W.fwLook.until) P.look = { x: W.fwLook.x, y: W.fwLook.y };
+      if (W.fwLook && now < W.fwLook.until) P.look = { x: W.fwLook.x - (ctx.kb.petShift || 0), y: W.fwLook.y };
     }
 
     // 背景场景：节日优先（生日彩带、春节暖红、圣诞雪夜），没有节日按月份走四季；

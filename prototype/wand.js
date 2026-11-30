@@ -102,11 +102,11 @@
         const b = ballPos(now);
         if (W.hits >= HITS_JOY && !W.joyed) {
           W.joyed = true; W.joyUntil = now + 2200;
-          ctx.fx.spawn(window.SillyLines.get('wandFun'), 400, 96, 'hot', performance.now());
+          ctx.fx.spawn(window.SillyLines.get('wandFun'), 400 + (ctx.kb.petShift || 0), 96, 'hot', performance.now());
           if (window.SillyAffection) window.SillyAffection.add(5);
           if (window.SillySounds) { window.SillySounds.startPurr(); setTimeout(() => window.SillySounds.stopPurr(), 1800); }
         } else if (W.hits < HITS_JOY) {
-          ctx.fx.spawn('啪', b.x, b.y - 24, '', performance.now());
+          ctx.fx.spawn('啪', ctx.petToScene(b).x, b.y - 24, '', performance.now());
         }
         W.nextSwat = now + 120;
         W.swatPaw = W.swatPaw === 'L' ? 'R' : 'L';
@@ -156,16 +156,18 @@
     }
 
     function render(now) {
-      // 球的位置和线的形态每帧重画；收走时淡出
+      // 球的位置和线的形态每帧重画；收走时淡出。
+      // 球以宠物坐标摆动（围着猫的头），线的另一端固定在画面右上角，画的时候换算成画面坐标
       let op = 0;
       if (W.active) op = 1;
       else if (W.fading && now - W.fadeAt < 260) op = 1 - (now - W.fadeAt) / 260;
       else { E.layer.style.opacity = 0; return; }
       const b = W.active ? ballPos(now) : ballPos(W.fadeAt);
+      const bs = ctx.petToScene(b);
       const ax = 718, ay = 26;
-      const mx = (ax + b.x) / 2 + 24 * Math.sin(now * 0.004);
-      E.string.setAttribute('d', `M ${ax} ${ay} Q ${mx.toFixed(1)} ${((ay + b.y) / 2).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
-      E.ball.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${(now * 0.05) % 360})`);
+      const mx = (ax + bs.x) / 2 + 24 * Math.sin(now * 0.004);
+      E.string.setAttribute('d', `M ${ax} ${ay} Q ${mx.toFixed(1)} ${((ay + bs.y) / 2).toFixed(1)} ${bs.x.toFixed(1)} ${bs.y.toFixed(1)}`);
+      E.ball.setAttribute('transform', `translate(${bs.x.toFixed(1)} ${bs.y.toFixed(1)}) rotate(${(now * 0.05) % 360})`);
       E.layer.style.opacity = op;
     }
 

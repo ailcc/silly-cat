@@ -31,14 +31,14 @@
       W.until = now + DREAM_MS;
       W.line = t ?? pick(lines());
       // 梦话从脑袋附近飘出来；句子长，寿命给 2.4 秒（比浮键帽的 0.7 秒长）才看得清
-      ctx.fx.spawn(W.line, 470 + rand(-24, 24), 118, '', ms, 2400);
+      ctx.fx.spawn(W.line, 470 + (ctx.kb.petShift || 0) + rand(-24, 24), 118, '', ms, 2400);
     }
 
     function pose(now, dt, rm, P) {
       // 睡醒的「喵？」：上一帧还在睡、这一帧醒了，且刚说过梦话
       const asleep = S.state === STATES.ASLEEP;
       if (W.wasAsleep && !asleep && !S.pet && now - W.start < WAKE_RECENT) {
-        ctx.fx.spawn(window.SillyLines.get('wake'), 400 + rand(-16, 16), 108, 'hot', performance.now());
+        ctx.fx.spawn(window.SillyLines.get('wake'), 400 + (ctx.kb.petShift || 0) + rand(-16, 16), 108, 'hot', performance.now());
       }
       W.wasAsleep = asleep;
 

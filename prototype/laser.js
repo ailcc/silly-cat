@@ -57,7 +57,7 @@
       W.phase = caught ? 'catch' : 'miss';
       W.start = now;
       W.endUntil = now + 1600;
-      ctx.fx.spawn(caught ? window.SillyLines.get('laserCaught') : window.SillyLines.get('laserMiss'), caught ? W.dot.x : 400, caught ? W.dot.y - 26 : 104, caught ? 'hot' : 'angry', performance.now());
+      ctx.fx.spawn(caught ? window.SillyLines.get('laserCaught') : window.SillyLines.get('laserMiss'), caught ? W.dot.x : 400 + (ctx.kb.petShift || 0), caught ? W.dot.y - 26 : 104, caught ? 'hot' : 'angry', performance.now());
       if (caught) {
         // 猫自己玩的，不给好感分（只有摸头/逗猫棒/零食这类用户互动才涨）
         if (window.SillySounds) window.SillySounds.play('meow');
@@ -71,7 +71,8 @@
       if (t >= POUNCE - 60) return null; // 扑完落定
       // 双爪一起扑向红点
       const jitter = paw.side === 'L' ? 14 : -14;
-      return { id: 'laser-pounce', x: W.dot.x + jitter, y: W.dot.y + 6, tau: 60, pressing: t > POUNCE * 0.55 };
+      // 红点是画面坐标，爪子目标用宠物坐标
+      return { id: 'laser-pounce', x: W.dot.x - (ctx.kb.petShift || 0) + jitter, y: W.dot.y + 6, tau: 60, pressing: t > POUNCE * 0.55 };
     }
 
     function pose(now, dt, rm, P) {
@@ -116,7 +117,7 @@
 
       // 姿态
       if (W.phase === 'stare' || W.phase === 'stare2') {
-        P.look = W.dot ? { x: W.dot.x, y: W.dot.y } : null;
+        P.look = W.dot ? { x: W.dot.x - (ctx.kb.petShift || 0), y: W.dot.y } : null;
         P.earDroop -= 7;                       // 耳朵立起来
         ctx.S.pupilR = 17.5;                   // 瞳孔放大（基础代码每帧往回拉，这里顶住）
         P.tailAmp = 10; P.tailSpeed = 0.02;    // 尾巴压低蓄势

@@ -112,10 +112,10 @@
         A.noteAlt = !A.noteAlt;
         const spot = noteSpot(A.noteAlt ? -1 : 1);
         const jitter = (n) => n + Math.random() * 36 - 18;
-        fx.spawn(A.noteAlt ? '♪' : '♫', jitter(spot.x), jitter(spot.y), '', now);
+        fx.spawn(A.noteAlt ? '♪' : '♫', jitter(spot.x + (ctx.kb.petShift || 0)), jitter(spot.y), '', now);
         if (Math.random() < 0.25) {
           const other = noteSpot(A.noteAlt ? 1 : -1);
-          fx.spawn(A.noteAlt ? '♫' : '♪', jitter(other.x), jitter(other.y), '', now);
+          fx.spawn(A.noteAlt ? '♫' : '♪', jitter(other.x + (ctx.kb.petShift || 0)), jitter(other.y), '', now);
         }
         A.nextNote = now + A.beatMs * (2 + Math.floor(Math.random() * 5));
       }

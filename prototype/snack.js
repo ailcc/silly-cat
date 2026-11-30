@@ -84,6 +84,8 @@
       W.phase = 'crouch'; W.start = now;
       W.feedLog.push(now);
       W.next = now + COOLDOWN;
+      // 落点跟着猫嘴走（宠物坐标 430,386 -> 画面坐标）；起点是画面右上（扔鱼干的手）
+      W.to = { x: 430 + (ctx.kb.petShift || 0), y: 386 };
       W.fish = { ...W.from };
     }
 
@@ -97,7 +99,7 @@
         store.lastDay = store.day;
         if (store.streak >= FAT_STREAK && !store.fat) {
           store.fat = true;
-          setTimeout(() => ctx.fx.spawn(window.SillyLines.get('snackRound'), 400, 100, 'hot', performance.now(), 2200), 1300);
+          setTimeout(() => ctx.fx.spawn(window.SillyLines.get('snackRound'), 400 + (ctx.kb.petShift || 0), 100, 'hot', performance.now(), 2200), 1300);
         }
       }
       saveStore();
@@ -120,7 +122,8 @@
       if (t < 0 || t > T_FLY) return null;
       const k = clamp01(t / T_FLY);
       const p = fishPos(k);
-      return { id: 'snack-catch', x: p.x + 6, y: p.y + 4, tau: 50, pressing: k > 0.6 };
+      // 鱼是画面坐标，爪子目标用宠物坐标
+      return { id: 'snack-catch', x: p.x - (ctx.kb.petShift || 0) + 6, y: p.y + 4, tau: 50, pressing: k > 0.6 };
     }
 
     function pose(now, dt, rm, P) {
@@ -142,7 +145,7 @@
       if (W.phase === 'crouch') {
         const k = clamp01(t / T_CROUCH);
         P.bodyY += 6 * k; P.headY += 3 * k; P.earDroop -= 5 * k;
-        P.look = { x: W.from.x, y: W.from.y };
+        P.look = { x: W.from.x - (ctx.kb.petShift || 0), y: W.from.y };
         if (t >= T_CROUCH) { W.phase = 'fly'; W.start = now; }
       } else if (W.phase === 'fly') {
         const k = clamp01(t / T_FLY);
@@ -152,13 +155,13 @@
         P.bodyY -= 26 * jump;
         P.headY -= 10 * jump;
         P.earDroop -= 6 * jump;
-        P.look = { x: W.fish.x, y: W.fish.y };
+        P.look = { x: W.fish.x - (ctx.kb.petShift || 0), y: W.fish.y };
         P.tailAmp = 20; P.tailSpeed = 0.03;
         if (t >= T_FLY) {
-          if (W.overfed) { W.phase = 'spit'; W.start = now; ctx.fx.spawn(W.overDaily ? window.SillyLines.fmt('snackCap', { cap: DAY_MAX }) : window.SillyLines.get('snackFull'), 400, 100, 'angry', performance.now(), 1800); }
+          if (W.overfed) { W.phase = 'spit'; W.start = now; ctx.fx.spawn(W.overDaily ? window.SillyLines.fmt('snackCap', { cap: DAY_MAX }) : window.SillyLines.get('snackFull'), 400 + (ctx.kb.petShift || 0), 100, 'angry', performance.now(), 1800); }
           else {
             W.phase = 'chew'; W.start = now; W.fish = null;
-            ctx.fx.spawn(window.SillyLines.get('snackYum'), 460, 100, 'hot', performance.now());
+            ctx.fx.spawn(window.SillyLines.get('snackYum'), 460 + (ctx.kb.petShift || 0), 100, 'hot', performance.now());
             feedAccepted(now);
             if (window.SillyAffection) window.SillyAffection.add(2);
             if (window.SillySounds) { window.SillySounds.play('tap'); setTimeout(() => window.SillySounds.play('tap'), 220); }
@@ -176,7 +179,7 @@
         W.fish = { x: W.to.x - 500 * k, y: 500 + 20 * Math.sin(k * 6) };
         P.earDroop += 8;
         P.headRot += 5;
-        P.look = { x: W.fish.x, y: W.fish.y };
+        P.look = { x: W.fish.x - (ctx.kb.petShift || 0), y: W.fish.y };
         if (t >= 900) { W.phase = 'done'; W.start = now; W.fish = null; E.fish.style.opacity = 0; }
       } else if (W.phase === 'done') {
         if (now - W.start >= 400) { W.phase = null; }

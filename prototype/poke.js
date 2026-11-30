@@ -19,7 +19,7 @@
       F.count = 0;
       F.lastPet = -1e9;
       S.shakeStart = now;               // 甩脑袋
-      ctx.fx.spawn(window.SillyLines.get('poke'), 548, 108, 'angry', now);
+      ctx.fx.spawn(window.SillyLines.get('poke'), 548 + (ctx.kb.petShift || 0), 108, 'angry', now);
       if (window.SillySounds) window.SillySounds.play('meow');
       if (window.SillyAffection) window.SillyAffection.add(-1); // 被戳烦了，掉一点好感
     }
@@ -39,7 +39,7 @@
     function forcedPawTarget(paw, now) {
       if (now >= F.until || paw.side !== 'L') return null;
       const t = now - F.swatAt;
-      const h = ctx.headToScene(470, 96);
+      const h = ctx.sceneToPet(ctx.headToScene(470, 96)); // 爪子目标用宠物坐标
       if (t < 320) return { id: 'poke', x: h.x, y: h.y, tau: 40 };
       if (t < 560) return { id: 'poke', x: h.x + 130, y: h.y + 30, tau: 14, pressing: true };
       return { id: 'poke', x: h.x + 100, y: h.y + 46, tau: 90 };

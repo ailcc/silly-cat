@@ -17,7 +17,7 @@
   }
 
   function create(ctx, opts = {}) {
-    const { S, STATES, kb, paws, choosePaw, keyPoint, restPoint, reducedMotion, pointerInScene, approach, f1 } = ctx;
+    const { S, STATES, kb, paws, choosePaw, keyPoint, restPoint, reducedMotion, pointerInScene, approach, f1, sceneToPet } = ctx;
     const supported = () => ctx.species?.swat !== false;
     // 触发距离比爪子够距更远，远处的指针会让猫拍空。
     const reach = {}, pawReach = {};
@@ -75,7 +75,7 @@
     }
 
     function samplePointer(now) {
-      point = S.pointer ? pointerInScene() : null;
+      point = S.pointer ? sceneToPet(pointerInScene()) : null; // 指针是画面坐标，爪子目标用宠物坐标
       history = history.filter(entry => entry.at >= now - MOVE_MS);
       if (!point) return false;
       const moved = now - S.pointer.at <= MOVE_MS &&
@@ -178,7 +178,7 @@
 
     function pose(now, dt, rm, P) {
       const looking = !!run || now < watchUntil;
-      const target = looking && (point || (S.pointer && pointerInScene()));
+      const target = looking && (point || (S.pointer && sceneToPet(pointerInScene())));
       if (!target) { lookX = lookY = 0; return; }
       P.look = target;
       const dir = SillyHeadFollow.direction(target);
@@ -204,10 +204,10 @@
       spark.style.display = age >= 0 && age < IMPACT_MS ? '' : 'none';
       if (spark.style.display === '') {
         spark.setAttribute('opacity', f1(1 - (age / IMPACT_MS) ** 2));
-        spark.setAttribute('transform', `translate(${f1(impact.x)} ${f1(impact.y)}) scale(${f1(0.75 + age / IMPACT_MS * 0.45)})`);
+        spark.setAttribute('transform', `translate(${f1(impact.x + (kb.petShift || 0))} ${f1(impact.y)}) scale(${f1(0.75 + age / IMPACT_MS * 0.45)})`);
       }
       cursor.style.display = fakePointer ? '' : 'none';
-      if (fakePointer) cursor.setAttribute('transform', `translate(${f1(fakePointer.x)} ${f1(fakePointer.y)})`);
+      if (fakePointer) cursor.setAttribute('transform', `translate(${f1(fakePointer.x + (kb.petShift || 0))} ${f1(fakePointer.y)})`);
     }
 
     const isActing = (now) => supported() && !!run && now - run.start < END;

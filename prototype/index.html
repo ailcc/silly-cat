@@ -47,6 +47,9 @@
   <ellipse id="ground-shadow" class="shadow" cx="400" cy="594" rx="300" ry="20"/>
 
   <!-- 尾巴：黑色带白尖，轮廓由 cat.js 每帧按中线算（平时在身后摆，动鼠标时绕到前面搭在鼠标上） -->
+  <!-- 宠物整体（猫/狗）：身体、头、罢工背影、瞌睡 Z。108 键时整组右移 petShift，
+       让宠物坐在主键区（62 键）正中间；62 键时 petShift=0 不动。平移由 cat.js 按键盘布局设置 -->
+  <g id="pet-back">
   <g id="tail">
     <path id="tail-body" class="tail-body" d="M 322 370 C 272 372, 222 374, 198 350 C 182 334, 184 314, 198 306"/>
     <path id="tail-rings" class="tail-ring" d=""/>
@@ -242,6 +245,7 @@
     <text id="z2" class="z" style="display:none">Z</text>
     <text id="z3" class="z" style="display:none">Z</text>
   </g>
+  </g>
 
   <g id="keyboard"></g>
 
@@ -265,10 +269,12 @@
   </g>
 
   <!-- 尾巴绕到前面的那一段：画在键盘和鼠标上面、手臂下面；和 #tail 是同一条轮廓，遮罩掉身体那块 -->
+  <g id="pet-front-a">
   <g id="tail-front" style="display:none" mask="url(#mask-tail-front)">
     <path id="tail-front-body" class="tail-body" d=""/>
     <path id="tail-front-rings" class="tail-ring" d=""/>
     <path id="tail-front-tip" class="tail-tip-fill" d=""/>
+  </g>
   </g>
 
   <!-- 口水滴和键盘上的水渍 -->
@@ -281,6 +287,7 @@
   </g>
 
   <!-- 手臂和爪子：按画面左右命名，观众左侧黑（猫的右爪），观众右侧白（猫的左爪） -->
+  <g id="pet-front-b">
   <g id="arm-l">
     <path id="arm-l-outline" class="arm-outline" d="M 338 318 L 332 470"/>
     <path id="arm-l-fill" class="arm-fill-l" d="M 338 318 L 332 470"/>
@@ -293,9 +300,12 @@
   </g>
   <g id="paw-l" transform="translate(332 478)" data-part="paw-l"></g>
   <g id="paw-r" transform="translate(452 478)" data-part="paw-r"></g>
+  </g>
   <!-- 发飙时飞散的键帽、罢工时的"哼" -->
   <g id="debris-layer" pointer-events="none"></g>
   <g id="bubble-layer" pointer-events="none"></g>
+  <!-- 跟随宠物平移的浮层：宠物身上的装饰性元素（如节日帽）画在这里 -->
+  <g id="pet-float" pointer-events="none"></g>
   <!-- 浮起的键名：在猫和键盘之上，正着显示给观众，不接收指针 -->
   <g id="fx-layer" pointer-events="none"></g>
   </g>

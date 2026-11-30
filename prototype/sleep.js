@@ -176,7 +176,7 @@
       const tw = now - M.wipeStart;
       if (tw >= 0 && tw < WIPE_MS && paw === paws.R) {
         const { x, y } = window.SillySpecies.current.sleep.wipeAnchor;
-        const m = ctx.headToScene(x, y);
+        const m = ctx.sceneToPet(ctx.headToScene(x, y)); // 爪子目标用宠物坐标
         return { id: 'wipe', x: m.x + 12 * Math.sin(tw / WIPE_MS * Math.PI * 4), y: m.y + 10, tau: 30 };
       }
       return null;
@@ -303,7 +303,7 @@
       const onTop = M.cur.amt > 0.005 || asleepSlumped;
       if (onTop !== M.headOnTop) {
         M.headOnTop = onTop;
-        if (onTop) E.above.parentNode.insertBefore(E.head, E.above);
+        if (onTop) document.getElementById('pet-front-b').appendChild(E.head); // 头抬到爪子那层（宠物组内，平移跟随）
         else E.strike.parentNode.insertBefore(E.head, E.strike);
       }
       // 落到键盘上那一刻按头的实际位置压键

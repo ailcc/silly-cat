@@ -232,7 +232,7 @@
     function pawTarget(frame, paw) {
       const { t, dir: d, offset: distance, beat } = frame;
       const reach = pushSpec().paw;
-      const hover = { x: cupX(d, distance) + reach.hover.x * d, y: MUG.y + reach.hover.y };
+      const hover = { x: cupX(d, distance) - (kb.petShift || 0) + reach.hover.x * d, y: MUG.y + reach.hover.y };
       if (t < TAP) {
         return { ...blendPoint(restPoint(paw.side), hover, ease((t - REACH) / 300)), pressing: false };
       }
@@ -270,7 +270,7 @@
       const { t, dir: d } = frame;
       if (frame.acting) {
         const { lookFront, headTilt, watchDip, proudLift, tail } = pushSpec();
-        const cup = { x: cupX(d, frame.offset), y: MUG.y - 36 };
+        const cup = { x: cupX(d, frame.offset) - (kb.petShift || 0), y: MUG.y - 36 };
         if (t < REACH) P.look = lookFront;
         else if (t < STARE) P.look = blendPoint(lookFront, cup, ease((t - REACH) / 170));
         else if (t < SHOVE) {

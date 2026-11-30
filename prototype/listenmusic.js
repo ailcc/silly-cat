@@ -87,7 +87,7 @@
       // 头顶两边轮流冒音符
       if (now >= A.nextNote) {
         A.noteAlt = !A.noteAlt;
-        ctx.fx.spawn(A.noteAlt ? '♪' : '♫', A.noteAlt ? 502 : 298, 148, '', now);
+        ctx.fx.spawn(A.noteAlt ? '♪' : '♫', (A.noteAlt ? 502 : 298) + (ctx.kb.petShift || 0), 148, '', now);
         A.nextNote = now + NOTE_EVERY;
       }
     }

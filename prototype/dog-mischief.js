@@ -26,9 +26,10 @@
   const pullTurn = (key, age) => Math.sign(key.x - key.home.x) * 12 * smooth(age / 85) * (1 - smooth((age - 60) / 60));
 
   function create(ctx) {
-    const { S, STATES, kb, f1 } = ctx;
+    const { S, STATES, kb, f1, sceneToPet } = ctx;
     const $ = (id) => document.getElementById(id);
     const capsLayer = $('debris-layer');
+    const petFrontB = $('pet-front-b');
     const face = $('face-dog');
     const scene = $('scene'), head = $('cat-head'), rear = $('cat-strike');
     const openMouth = $('dog-mouth-open'), closedMouth = $('dog-mouth-closed');
@@ -113,13 +114,14 @@
       ...pull, cap: $('dog-cap-' + pull.code), socket: $('dog-socket-' + pull.code),
       gone: false,
     }));
-    let corner;
+    let corner, cornerPet; // corner 是画面坐标（键盘右下角），cornerPet 换算成宠物坐标给低头量/目光用
     let marksUntil = 0;
     let biteShown = false, headForward = false;
 
     function keyboardChanged() {
       const { x, y, w } = kb.bounds;
       corner = { x: x + w - 16, y: y + 1 };
+      cornerPet = sceneToPet(corner);
       marks.setAttribute('transform', `translate(${corner.x} ${corner.y})`);
       for (const key of keys) {
         key.home = kb.center(key.code);
@@ -175,10 +177,10 @@
     function putHeadForward(on) {
       if (headForward === on) return;
       headForward = on;
-      // 拔键帽时，嘴越过键盘上沿到键面。
-      // capsLayer/rear 都在 #zoom 组里（scene 不是直接父节点），插到参照节点的父层保持相对层级
-      const ref = on ? capsLayer : rear;
-      ref.parentNode.insertBefore(head, ref);
+      // 拔键帽时，嘴越过键盘上沿到键面。头平时在 pet-back 组里，探出去要挪到爪子那一层
+      // （pet-front-b 在键盘之上），保证嘴能盖住键帽
+      if (on) petFrontB.appendChild(head);
+      else rear.parentNode.insertBefore(head, rear);
     }
 
     function ragePaw(paw, t) {
@@ -203,19 +205,19 @@
           const age = t - key.time;
           if (age < -230 || age > 106) continue;
           const dip = pullDepth(age);
-          tx += (key.home.x - MOUTH.x) * dip;
+          tx += (key.home.x - (kb.petShift || 0) - MOUTH.x) * dip;
           ty += (key.home.y - MOUTH.y - 2) * dip;
           turn += pullTurn(key, age);
           crouch = Math.max(crouch, dip);
-          if (dip > 0.05) P.look = key.home;
+          if (dip > 0.05) P.look = sceneToPet(key.home);
         }
         const chew = chewAt(t);
         if (chew > 0) {
           const nibble = Math.sin((t - 1820) / 17);
-          tx += (corner.x - MOUTH.x - 12) * chew;
+          tx += (cornerPet.x - MOUTH.x - 12) * chew;
           ty += (corner.y - MOUTH.y + nibble * 3) * chew;
           turn += (16 + nibble * 2.6) * chew;
-          P.look = corner;
+          P.look = cornerPet;
         }
         P.headX += tx;
         P.headY += ty;
@@ -265,7 +267,7 @@
         const depth = pullDepth(92);
         const angle = pullTurn(key, 92) * Math.PI / 180;
         const neck = ctx.rig.head.pivot.y - MOUTH.y;
-        const fromX = mix(MOUTH.x, key.home.x, depth) + neck * Math.sin(angle);
+        const fromX = mix(MOUTH.x + (kb.petShift || 0), key.home.x, depth) + neck * Math.sin(angle);
         const fromY = mix(MOUTH.y, key.home.y - 2, depth) + neck * (1 - Math.cos(angle));
         const p = limit((age - 92) / 325);
         const bounce = Math.sin(Math.PI * limit((age - 417) / 88)) * 12;

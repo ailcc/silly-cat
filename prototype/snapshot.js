@@ -13,11 +13,12 @@
 
   function create(ctx, opts = {}) {
     const { fx } = ctx;
+    const shift = () => ctx.kb.petShift || 0;
     const demo = opts.demo && opts.demo.name === 'snapshot' ? opts.demo : null;
     const S2 = { lastP: -1, otherKey: false, until: -1e9 };
 
     function fail(msg) {
-      fx.spawn(msg || '截猫失败了', 400, 84, 'angry', performance.now());
+      fx.spawn(msg || '截猫失败了', 400 + shift(), 84, 'angry', performance.now());
     }
 
     // 把场景 SVG 连同外部 CSS 的计算样式一起内联，再画到画布上导 PNG。
@@ -74,7 +75,7 @@
                   r.readAsDataURL(blob);
                 });
                 await invoke('copy_snapshot', { data: String(dataURI).split(',')[1] });
-                fx.spawn('表情包已复制！', 400, 84, 'hot', performance.now());
+                fx.spawn('表情包已复制！', 400 + shift(), 84, 'hot', performance.now());
               } catch (err) {
                 console.warn('截猫复制失败：', err);
                 fail('复制到剪贴板失败了');
@@ -85,14 +86,14 @@
             try {
               if (typeof ClipboardItem === 'undefined') throw new Error('no ClipboardItem');
               await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-              fx.spawn('表情包已复制！', 400, 84, 'hot', performance.now());
+              fx.spawn('表情包已复制！', 400 + shift(), 84, 'hot', performance.now());
             } catch {
               const a = document.createElement('a');
               a.download = 'sillycat.png';
               a.href = URL.createObjectURL(blob);
               a.click();
               URL.revokeObjectURL(a.href);
-              fx.spawn('表情包已保存！', 400, 84, 'hot', performance.now());
+              fx.spawn('表情包已保存！', 400 + shift(), 84, 'hot', performance.now());
             }
           }, 'image/png');
         };
@@ -120,7 +121,7 @@
 
     function pose(now) {
       if (demo && !Number.isFinite(demo.at) && now >= (S2.next || 0)) {
-        fx.spawn('连按两下 P 截猫！', 400, 84, 'hot', now);
+        fx.spawn('连按两下 P 截猫！', 400 + shift(), 84, 'hot', now);
         S2.next = now + 3500;
       }
     }

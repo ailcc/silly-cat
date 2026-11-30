@@ -40,7 +40,8 @@
   }
 
   function create(ctx) {
-    const { el, S, headToScene, f1 } = ctx;
+    const { el, S, headToScene, f1, sceneToPet } = ctx;
+    const shift = () => ctx.kb.petShift || 0;
     const mouse = el.mouse;
     const scene = document.getElementById('scene');
     const shadow = mouse.querySelector('.shadow');
@@ -75,14 +76,15 @@
       const focus = segment(t, 0, 260) * (1 - segment(t, GRIP, WAG));
       const peek = 1 - segment(t, DIP, GRIP);
       const mouse = deskMouse(t, dir, home);
-      P.look = { x: lerp(400, mouse.x, focus), y: lerp(182, mouse.y, focus) };
+      const mousePet = sceneToPet(mouse); // 目光和低头量都用宠物坐标，鼠标本体是画面坐标
+      P.look = { x: lerp(400, mousePet.x, focus), y: lerp(182, mouse.y, focus) };
       P.headRot += dir * (8 * focus * peek + 20 * lean) * recover;
       P.headX += dir * 13 * focus * peek * recover;
 
       // 从嘴角的局部坐标反推低头位置，最后一帧正好够到鼠标上端。
       const pivot = ctx.rig.head.pivot;
       const biteAtGrip = rotate(400 + dir * 20 - pivot.x, BITE_Y - pivot.y, dir * 20);
-      P.headX += (home.x - pivot.x - biteAtGrip.x) * lean * recover;
+      P.headX += (home.x - shift() - pivot.x - biteAtGrip.x) * lean * recover;
       P.headY += ((home.y - MOUSE_TOP - pivot.y - biteAtGrip.y) * lean - 32 * lift) * recover;
       P.bodyX += dir * 57 * lean * recover;
       P.bodyY += 20 * lean * recover;
@@ -136,7 +138,7 @@
       const toCenter = rotate(0, MOUSE_TOP, angle);
       const tuck = segment(t, TUCK, BACK);
       const scale = 1 - 0.55 * tuck;
-      const center = ctx.rig.turnX;
+      const center = ctx.rig.turnX + shift(); // 鼠标和咬合点都是画面坐标，围绕画面里的猫中线挤压
       const biteX = center + (grip.x - center) * Math.max(0.02, P.turnSX);
       const x = lerp(biteX + toCenter.x, center, tuck);
       const y = lerp(grip.y + toCenter.y, 333, tuck);

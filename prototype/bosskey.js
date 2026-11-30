@@ -8,7 +8,7 @@
   const GAP = 350; // 两下 Esc 的判定窗口
 
   function create(ctx, opts = {}) {
-    const { S, STATES, fx } = ctx;
+    const { S, STATES, fx, kb } = ctx;
     const demo = opts.demo && opts.demo.name === 'boss' ? opts.demo : null;
     const B = {
       on: false,
@@ -19,8 +19,8 @@
 
     function toggle(now) {
       B.on = !B.on;
-      if (B.on) fx.spawn(window.SillyLines.get('bossSleep'), 400, 92, '', now);
-      else fx.spawn(window.SillyLines.get('bossWake'), 400, 92, 'hot', now);
+      if (B.on) fx.spawn(window.SillyLines.get('bossSleep'), 400 + (kb.petShift || 0), 92, '', now);
+      else fx.spawn(window.SillyLines.get('bossWake'), 400 + (kb.petShift || 0), 92, 'hot', now);
     }
 
     function afterKeyDown(code, now) {

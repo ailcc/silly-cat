@@ -111,6 +111,7 @@
     // 主画面模块：摸头攒好感、冒爱心；够亲了发呆时踩奶
     create(ctx, opts = {}) {
       const { S, STATES, fx } = ctx;
+      const shift = () => ctx.kb.petShift || 0;
       const demo = opts.demo && DEMOS.includes(opts.demo.name) ? opts.demo : null;
       const frozen = demo && Number.isFinite(demo.at);
 
@@ -156,11 +157,11 @@
             // 200 之后摸头：眯眼蹭手，爱心一直冒——摸着更有反馈；数值到 300 前还能继续涨
             P.eyesHappy = true;
             if (now >= F.nextPetHeart) {
-              fx.spawn('♥', 400 + rand(-34, 34), 92 + rand(-8, 8), 'hot', now);
+              fx.spawn('♥', 400 + shift() + rand(-34, 34), 92 + rand(-8, 8), 'hot', now);
               F.nextPetHeart = now + 1400;
             }
           } else if (Math.floor(after / HEART_EVERY) > Math.floor(before / HEART_EVERY)) {
-            fx.spawn('♥', 400 + rand(-34, 34), 92 + rand(-8, 8), 'hot', now);
+            fx.spawn('♥', 400 + shift() + rand(-34, 34), 92 + rand(-8, 8), 'hot', now);
           }
           // 这只皮肤第一次攒到 200：一次性庆祝——爱心雨 + 主动踩奶呼噜（各皮肤各办一次）；
           // 踩奶只属于猫（species.knead !== false），狗的庆祝只有爱心雨和台词
@@ -170,16 +171,16 @@
             F.celebrateUntil = now + 3200;
             F.nextCelebHeart = now;
             if (ctx.species?.knead !== false) startKnead(now);
-            fx.spawn(window.SillyLines.get('affectionMaxed'), 400 + rand(-24, 24), 96, 'hot', now);
+            fx.spawn(window.SillyLines.get('affectionMaxed'), 400 + shift() + rand(-24, 24), 96, 'hot', now);
           }
           if (now < F.celebrateUntil && now >= F.nextCelebHeart) {
-            fx.spawn('♥', 400 + rand(-110, 110), 130 + rand(-40, 0), 'hot', now);
+            fx.spawn('♥', 400 + shift() + rand(-110, 110), 130 + rand(-40, 0), 'hot', now);
             F.nextCelebHeart = now + 200;
           }
           const tier = tierOf(after);
           if (tier !== F.tier) {
             F.tier = tier;
-            fx.spawn(`${tier}！`, 400 + rand(-24, 24), 96, 'hot', now);
+            fx.spawn(`${tier}！`, 400 + shift() + rand(-24, 24), 96, 'hot', now);
           }
         }
         // 踩奶：两爪交替按胸口，眯眼开心，尾巴慢慢摇

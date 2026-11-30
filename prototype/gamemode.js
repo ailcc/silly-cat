@@ -24,7 +24,7 @@
       </g>`;
 
   function create(ctx, opts = {}) {
-    const { S, STATES, fx } = ctx;
+    const { S, STATES, fx, kb } = ctx;
     const demo = opts.demo && opts.demo.name === 'game' ? opts.demo : null;
     const G = { on: false, name: null, nextAuto: 0 };
 
@@ -38,8 +38,8 @@
     if (phones) window.addEventListener('silly:species', () => phones.parentElement?.setAttribute('transform', phoneWrap()));
 
     function announce(now) {
-      if (G.on) fx.spawn(G.name ? window.SillyLines.get('gameSleepNamed') : window.SillyLines.get('gameSleep'), 400, 92, '', now);
-      else { fx.spawn(window.SillyLines.get('gameDone'), 400, 92, '', now); if (window.SillySounds) window.SillySounds.play('meow'); }
+      if (G.on) fx.spawn(G.name ? window.SillyLines.get('gameSleepNamed') : window.SillyLines.get('gameSleep'), 400 + (kb.petShift || 0), 92, '', now);
+      else { fx.spawn(window.SillyLines.get('gameDone'), 400 + (kb.petShift || 0), 92, '', now); if (window.SillySounds) window.SillySounds.play('meow'); }
     }
 
     // 桌面版：监听 Rust 的检测结果（网页版没有 __TAURI__，用 demo 演出）

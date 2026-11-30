@@ -10,7 +10,7 @@
   const HOLD = 230;  // 按在键帽上
   const BACK = 560;  // 收回来
   const CD_MIN = 6000, CD_MAX = 14000; // 自动拍键的最长 / 最短间隔
-  // 拍键姿势的控制点（画面坐标）；尾根三段固定，后三段瞄准目标键帽
+  // 拍键姿势的控制点（宠物坐标）；尾根三段固定，后三段瞄准目标键帽（目标先换算成宠物坐标）
   function slapCtrl(tx, ty, bx, by, side) {
     const m = side === 'L' ? 1 : -1;               // 'L' = 从画面左边绕（尾根常规侧），右边整条镜像
     const X = (x) => 400 + m * (x - 400);
@@ -36,7 +36,7 @@
       if (A.active || S.state !== STATES.AWAKE) return false;
       const c = kb.center(code);
       if (!c) return false;
-      A.active = { code, tx: c.x, ty: c.y, t0: now, side: c.x < 400 ? 'L' : 'R', pressed: false, popped: false };
+      A.active = { code, tx: c.x, ty: c.y, t0: now, side: c.x - (kb.petShift || 0) < 400 ? 'L' : 'R', pressed: false, popped: false };
       return true;
     }
 
@@ -82,7 +82,7 @@
       // 拍键姿势：OUT 段从当前姿势甩过去，HOLD 段按住（尾尖再往下压一点），BACK 段收回来
       const e = t < OUT ? ease(t / OUT) : t < OUT + HOLD ? 1 : 1 - ease((t - OUT - HOLD) / BACK);
       const dip = t >= OUT && t < OUT + HOLD ? 5 * Math.sin(Math.PI * clamp((t - OUT) / 160, 0, 1)) : 0;
-      const ctrl = slapCtrl(a.tx, a.ty + dip, 0, 0, a.side);
+      const ctrl = slapCtrl(a.tx - (kb.petShift || 0), a.ty + dip, 0, 0, a.side); // 尾巴用宠物坐标，键位是画面坐标
       const curve = catmull(ctrl, 10);
       P.tailOverride = (now2, base) => {
         // 按宿主尾巴的实际点数重采样后逐点对齐：写死点数会和 cat.js 的 TAIL_N 隐式耦合，

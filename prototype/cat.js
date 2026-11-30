@@ -299,6 +299,13 @@
     };
     const fx = createKeycapFx($('fx-layer'));
     const scene = $('scene');
+    // 宠物整体平移容器：108 键时右移到主键区中间（kb.petShift），62 键时为 0
+    const petRoots = [$('pet-back'), $('pet-front-a'), $('pet-front-b')];
+    const applyPetShift = () => {
+      const s = kb.petShift || 0;
+      for (const node of petRoots) node.setAttribute('transform', s ? `translate(${s} 0)` : '');
+    };
+    applyPetShift();
 
     const t0 = performance.now();
     const initialRig = currentRig();
@@ -345,10 +352,15 @@
         els: { armOutline: $('arm-' + s + '-outline'), armFill: $('arm-' + s + '-fill'), armStripes: $('arm-' + s + '-stripes'), paw: $('paw-' + s) },
       };
     }
+    // 宠物组（pet-back / pet-front-a / pet-front-b）按 kb.petShift 整体平移：
+    // 宠物内部坐标以画面 x=400 为锚不变；场景坐标与宠物坐标之间的换算统一走这两个函数。
+    const petShift = () => kb.petShift || 0;
+    const sceneToPet = (p) => ({ x: p.x - petShift(), y: p.y });
+    const petToScene = (p) => ({ x: p.x + petShift(), y: p.y });
     function restPoint(side) {
       const { restKeys, restY } = currentRig().paws;
       const c = kb.center(restKeys?.[side] ?? REST_KEY[side]);
-      return { x: c.x, y: c.y + restY * kb.heightScale };
+      return { x: sceneToPet(c).x, y: c.y + restY * kb.heightScale };
     }
     const paws = { L: makePaw('L'), R: makePaw('R') };
     // 发飙和修理沿用鼠标所在侧；平时是否用爪操作鼠标，由物种决定。
@@ -374,7 +386,7 @@
       if (!currentSpecies().mousePaw || paw !== mousePaw() || !mouseAvailable() || P?.mouseAbs || P?.mouseHidden || P?.hideCat || ask('blocksMouseReach', now)) return null;
       const on = motionFrame?.mouse?.active ?? (now < S.mouseActiveUntil || S.mouseButtons.size > 0);
       if (!on) return null;
-      const point = mousePoint();
+      const point = sceneToPet(mousePoint());
       const button = mousePressed(0) ? 0 : mousePressed(2) ? 2 : S.mouseButtons.has(1) ? 1 : null;
       return { id: 'mouse', x: point.x + (P?.mouseX || 0) + (button === 0 ? 9 : button === 2 ? -9 : 0),
         y: point.y + (P?.mouseY || 0) + (button === null ? 4 : 9), pressing: button !== null, tau: 32 };
@@ -412,8 +424,8 @@
       (kb.style === 'full' ? FULL_KEY_SYMBOLS.get(code) : null) ?? keycapText(code, side);
     function keyPoint(code, side) {
       const c = kb.center(code);
-      if (c) return { x: c.x, y: c.y + currentRig().paws.keyY * kb.heightScale };
-      return kb.edgePoint(code, side);
+      if (c) return { x: sceneToPet(c).x, y: c.y + currentRig().paws.keyY * kb.heightScale };
+      return sceneToPet(kb.edgePoint(code, side));
     }
 
     function pointFor(id, paw) {
@@ -723,7 +735,7 @@
         const tau = (t.tau || (t.pressing ? 14 : t.id === 'rest' ? 45 : 25)) * P.pawTau;
         if (motionFrame?.mouse && currentSpecies().mousePaw && paw === mousePaw() && (t.id === 'mouse' || t.id === 'rest')) {
           const reach = demoMouseReach(motionFrame.time, 380, 520), amount = smooth(reach);
-          const rest = restPoint(paw.side), m = mousePoint();
+          const rest = restPoint(paw.side), m = sceneToPet(mousePoint());
           paw.x = rest.x + ((t.id === 'mouse' ? goal.x : m.x) - rest.x) * amount;
           paw.y = rest.y + ((t.id === 'mouse' ? goal.y : m.y + 4) - rest.y) * amount;
           paw.press = Number(!!t.pressing);
@@ -925,7 +937,7 @@
           tau = S.state === STATES.DROWSY ? GAZE_SLOW_TAU : GAZE_TAU;
         }
       } else if (!eyesFollow && (motionFrame?.mouse?.active ?? (now < S.mouseActiveUntil))) {
-        lx = clamp((mousePoint().x - eyeX) / 220, -1, 1) * gaze.keyX; ly = gaze.keyY;
+        lx = clamp((sceneToPet(mousePoint()).x - eyeX) / 220, -1, 1) * gaze.keyX; ly = gaze.keyY;
       } else if (S.followingPointer) {
         tau = GAZE_SLOW_TAU;
       }
@@ -1055,14 +1067,14 @@
       let pts = idle;
       if (r > 0) {
         const H = MOUSE_HOME[S.tailSide], off = motionFrame?.mouse || S.mouseOff;
-        const m = { x: H.x + off.x + P.mouseX, y: H.y + off.y + P.mouseY };
+        const m = sceneToPet({ x: H.x + off.x + P.mouseX, y: H.y + off.y + P.mouseY });
         const tap = motionFrame?.mouse ? motionFrame.time - MD.up : now - S.tailTapAt;
         const { duration, height } = mouse.bounce;
         const bounce = !rm && tap >= 0 && tap < duration ? height * Math.sin(Math.PI * tap / duration) : 0;
         // 尾巴中段比尾尖慢半拍跟上鼠标，曲线跟着鼠标的移动轻轻弯
         if (!S.tailLag || rm || fixedFrame) S.tailLag = { x: m.x, y: m.y };
         else { S.tailLag.x = approach(S.tailLag.x, m.x, dt, mouse.lagMs); S.tailLag.y = approach(S.tailLag.y, m.y, dt, mouse.lagMs); }
-        const direction = H.x < rig.turnX ? 1 : -1;                     // 从鼠标指向身体的横向方向
+        const direction = m.x < rig.turnX ? 1 : -1;                     // 从鼠标指向身体的横向方向
         const mirrorX = (x) => (direction > 0 ? x : 2 * rig.turnX - x);    // 固定点按鼠标所在侧镜像
         const sway = rm ? 0 : mouse.sway.height * Math.sin((motionFrame?.time ?? now) / mouse.sway.period);
         const ctrl = mouse.points({
@@ -1198,6 +1210,7 @@
           releaseKeys();
           S.lookCode = null;
           kb.setStyle(requestedKeyboard);
+          applyPetShift();
           call('keyboardChanged');
         }
         const P = defaultPose();
@@ -1237,15 +1250,15 @@
         (S.state === STATES.AWAKE || S.state === STATES.DROWSY) &&
         !(now - S.lastKeyAt < 1200 && S.lookCode);
     }
-    function headToScene(x, y) { // 头部局部坐标 -> 画面坐标（按当前头部变换）
+    function headToScene(x, y) { // 头部局部坐标 -> 画面坐标（按当前头部变换，含宠物组整体平移）
       const { tx, ty, rot, sx, sy, pivot } = S.headTf;
       const a = rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
       const vx = (x - pivot.x) * sx, vy = (y - pivot.y) * sy;
-      return { x: pivot.x + vx * c - vy * s + tx, y: pivot.y + vx * s + vy * c + ty };
+      return { x: pivot.x + vx * c - vy * s + tx + petShift(), y: pivot.y + vx * s + vy * c + ty };
     }
     function sceneToHead(x, y) { // headToScene 的逆变换
       const H = S.headTf, { pivot } = H, a = -H.rot * Math.PI / 180;
-      const vx = x - H.tx - pivot.x, vy = y - H.ty - pivot.y;
+      const vx = x - petShift() - H.tx - pivot.x, vy = y - H.ty - pivot.y;
       return {
         x: pivot.x + (vx * Math.cos(a) - vy * Math.sin(a)) / H.sx,
         y: pivot.y + (vx * Math.sin(a) + vy * Math.cos(a)) / H.sy,
@@ -1265,6 +1278,9 @@
     }
     const ctx = {
       S, STATES, el, kb, fx, paws, keycapText: displayKey, keyPoint, mousePoint, mousePaw, mouseHome, restPoint, headToScene, sceneToHead, choosePaw,
+      // 宠物坐标 <-> 画面坐标换算（108 键时宠物组整体平移 petShift，模块里凡是把
+      // 画面坐标喂给爪子/目光这类宠物部位，都要先 sceneToPet；往画面层画宠物相关元素用 petToScene）
+      sceneToPet, petToScene,
       // 尾巴几何工具：tailslap 拍键姿势要按宿主尾巴重采样（缺了会在 pose 钩子里抛错，
       // 整个渲染帧被 try/catch 吞掉——眼睛冻住、猫像断电一样不动）
       catmull, resample,

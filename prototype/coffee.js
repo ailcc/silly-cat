@@ -15,7 +15,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function create(ctx, opts = {}) {
-    const { S, STATES, paws, clamp, kb } = ctx;
+    const { S, STATES, paws, clamp, kb, sceneToPet } = ctx;
     const $ = (id) => document.getElementById(id);
     const pushMod = opts.push;
     const fatigue = opts.fatigue;
@@ -52,7 +52,7 @@
       if (R.guilty !== -1e9) return;
       R.guiltyPull = pullP(now - R.start); // 记住杯子此刻拉到哪儿，好放回去
       R.guilty = now;
-      if (loud) ctx.fx.spawn('！', 500, 130, 'angry', now);
+      if (loud) ctx.fx.spawn('！', 500 + (kb.petShift || 0), 130, 'angry', now);
     }
     function finish(now) {
       R.start = -1e9; R.guilty = -1e9;
@@ -117,11 +117,12 @@
       if (t < REACH || t >= PLACE + 250) return null;
       const d = cupDir();
       if (t < PULL) { // 伸到杯子边上
+        const shift = kb.petShift || 0;
         const home = mugHome(d), p = ease((t - REACH) / 400);
-        return { id: 'coffee', x: home.x - d * 16, y: home.y - 34 * p - 10 * (1 - p), tau: 30 };
+        return { id: 'coffee', x: sceneToPet(home).x - d * 16, y: home.y - 34 * p - 10 * (1 - p), tau: 30 };
       }
       const mp = mugPose(now);
-      return { id: 'coffee', x: mp.x - d * 14, y: mp.y - 32, tau: t < PULL + 200 ? 26 : 14, pressing: true };
+      return { id: 'coffee', x: sceneToPet(mp).x - d * 14, y: mp.y - 32, tau: t < PULL + 200 ? 26 : 14, pressing: true };
     }
 
     function pose(now, dt, rm, P) {
@@ -137,12 +138,13 @@
         P.lidMin = Math.max(P.lidMin, 0.3);
         return;
       }
-      if (t < REACH) P.look = mugHome(d);                    // 先瞟一眼杯子
-      else if (t < PULL) P.look = mugHome(d);
+      const glance = () => ({ x: sceneToPet(mugHome(d)).x, y: mugHome(d).y });
+      if (t < REACH) P.look = glance();                    // 先瞟一眼杯子
+      else if (t < PULL) P.look = glance();
       else if (t < PLACE) {                                  // 喝：低头闭眼
         P.eyesClosed = true;
         P.headY += 5 + 2 * Math.sin(now / 130);
-        P.look = mugHome(d);
+        P.look = glance();
       } else if (t < END) {                                  // 放回去：左右瞟，装没事
         const g = t - PLACE;
         P.look = g < 260 ? { x: 400 + d * 190, y: 240 } : g < 520 ? { x: 400 - d * 190, y: 240 } : { x: 400, y: 190 };
